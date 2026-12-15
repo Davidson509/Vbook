@@ -111,7 +111,7 @@ h2 {
 }
 
 .stat-number {
-  font-size: 27px;
+  font-size: 23px;
   font-weight: bold;
   color: #a87932;
   margin-top: 9px;
@@ -205,7 +205,8 @@ td {
   font-weight: bold;
 }
 
-.badge.approved {
+.badge.approved,
+.badge.paid {
   background: #e4f7e9;
   color: #18763a;
 }
@@ -237,6 +238,50 @@ td {
   background: #a52a2a;
 }
 
+.withdraw-form {
+  display: grid;
+  gap: 15px;
+}
+
+.withdraw-form label {
+  display: block;
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 7px;
+  font-weight: bold;
+}
+
+.withdraw-form input,
+.withdraw-form select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+  color: #171717;
+}
+
+.withdraw-form input:focus,
+.withdraw-form select:focus {
+  outline: 2px solid #b68a45;
+  border-color: #b68a45;
+}
+
+.withdraw-button {
+  background: #b68a45;
+}
+
+.notice {
+  background: #fff8e9;
+  color: #79551c;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
 @media (max-width: 600px) {
   body {
     padding: 12px;
@@ -260,7 +305,7 @@ td {
   }
 
   .stat-number {
-    font-size: 21px;
+    font-size: 19px;
   }
 
   h1 {
@@ -312,7 +357,7 @@ td {
     <div class="stat-card">
       <p class="label">Total des commissions gagnées</p>
       <div class="stat-number" id="totalEarned">--</div>
-      <p class="muted" id="earnedCurrency"></p>
+      <p class="muted">Commissions confirmées</p>
     </div>
 
     <div class="stat-card">
@@ -323,7 +368,7 @@ td {
     <div class="stat-card">
       <p class="label">Commissions en attente</p>
       <div class="stat-number orange" id="pendingEarned">--</div>
-      <p class="muted" id="pendingCurrency"></p>
+      <p class="muted">Estimations non confirmées</p>
     </div>
 
     <div class="stat-card">
@@ -332,6 +377,115 @@ td {
       <p class="muted">Sur chaque vente approuvée.</p>
     </div>
 
+  </div>
+
+  <div class="card">
+    <h2>Mes commissions disponibles</h2>
+
+    <p class="muted">
+      Voici le montant que vous pouvez demander en retrait,
+      après déduction des demandes déjà en attente ou payées.
+    </p>
+
+    <div class="stats-grid" style="margin-top:18px">
+
+      <div class="stat-card">
+        <p class="label">Disponible en USD</p>
+        <div class="stat-number green" id="availableUSD">0.00 USD</div>
+      </div>
+
+      <div class="stat-card">
+        <p class="label">Disponible en HTG</p>
+        <div class="stat-number green" id="availableHTG">0.00 HTG</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Demander un retrait</h2>
+
+    <div class="notice">
+      Vérifiez bien votre numéro MonCash ou NatCash.
+      Une demande envoyée sera examinée par l'administration V-BOOK.
+    </div>
+
+    <form id="withdrawForm" class="withdraw-form">
+
+      <div>
+        <label for="withdrawCurrency">Devise</label>
+        <select id="withdrawCurrency" required>
+          <option value="USD">USD - Dollar américain</option>
+          <option value="HTG">HTG - Gourde haïtienne</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="withdrawAmount">Montant à retirer</label>
+        <input
+          type="number"
+          id="withdrawAmount"
+          min="0.01"
+          step="0.01"
+          placeholder="Exemple : 10"
+          required
+        >
+      </div>
+
+      <div>
+        <label for="payoutMethod">Méthode de paiement</label>
+        <select id="payoutMethod" required>
+          <option value="MonCash">MonCash</option>
+          <option value="NatCash">NatCash</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="payoutNumber">Numéro de téléphone de réception</label>
+        <input
+          type="tel"
+          id="payoutNumber"
+          placeholder="Exemple : 37XXXXXXXX"
+          minlength="8"
+          required
+        >
+      </div>
+
+      <button
+        type="submit"
+        class="withdraw-button"
+        id="withdrawButton"
+      >
+        Envoyer ma demande de retrait
+      </button>
+
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Historique de mes demandes de retrait</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Montant</th>
+            <th>Méthode</th>
+            <th>Numéro</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+
+        <tbody id="withdrawalsTable">
+          <tr>
+            <td colspan="5" class="empty">
+              Chargement des demandes...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <div class="card">
@@ -398,8 +552,8 @@ td {
     </p>
 
     <p class="muted" style="margin-top:12px">
-      Les paiements aux affiliés seront affichés séparément
-      lorsque le système de gestion des versements sera configuré.
+      Les demandes de retrait sont examinées par l'administration.
+      Le statut sera actualisé après traitement.
     </p>
   </div>
 
@@ -430,8 +584,16 @@ const db = window.supabase.createClient(
 
 const message = document.getElementById("message");
 const copyButton = document.getElementById("copyButton");
+const withdrawForm = document.getElementById("withdrawForm");
+const withdrawButton = document.getElementById("withdrawButton");
 
 let referralUrl = "";
+let currentAffiliate = null;
+let currentUser = null;
+let availableBalances = {
+  USD: 0,
+  HTG: 0
+};
 
 const COMMISSION_RATE = 0.20;
 
@@ -471,6 +633,14 @@ function setText(id, value) {
   document.getElementById(id).textContent = value;
 }
 
+function statusLabel(status) {
+  if (status === "approved") return "Approuvée";
+  if (status === "pending") return "En attente";
+  if (status === "paid") return "Payée";
+  if (status === "rejected") return "Refusée";
+  return status || "Inconnue";
+}
+
 function renderOrders(orders, productMap) {
   const tbody = document.getElementById("ordersTable");
 
@@ -486,7 +656,14 @@ function renderOrders(orders, productMap) {
 
     row.appendChild(cell);
     tbody.appendChild(row);
-    return;
+
+    setText("approvedSales", "0");
+    setText("totalEarned", "0.00");
+    setText("pendingEarned", "0.00");
+    return {
+      approvedTotals: {},
+      pendingTotals: {}
+    };
   }
 
   const approvedTotals = {};
@@ -530,10 +707,7 @@ function renderOrders(orders, productMap) {
       product && (isApproved || isPending)
         ? formatMoney(commission, currency)
         : "-",
-      isApproved ? "Approuvée" :
-      isPending ? "En attente" :
-      order.status === "rejected" ? "Refusée" :
-      order.status || "Inconnue"
+      statusLabel(order.status)
     ];
 
     values.forEach((value, index) => {
@@ -563,8 +737,113 @@ function renderOrders(orders, productMap) {
   setText("totalEarned", formatTotals(approvedTotals));
   setText("pendingEarned", formatTotals(pendingTotals));
 
-  setText("earnedCurrency", "Commissions confirmées");
-  setText("pendingCurrency", "Estimations non confirmées");
+  return {
+    approvedTotals,
+    pendingTotals
+  };
+}
+
+function renderWithdrawals(withdrawals) {
+  const tbody = document.getElementById("withdrawalsTable");
+
+  tbody.replaceChildren();
+
+  if (!withdrawals.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 5;
+    cell.className = "empty";
+    cell.textContent = "Vous n'avez encore envoyé aucune demande.";
+
+    row.appendChild(cell);
+    tbody.appendChild(row);
+    return;
+  }
+
+  withdrawals.forEach(item => {
+    const row = document.createElement("tr");
+
+    const date = item.created_at
+      ? new Date(item.created_at).toLocaleDateString("fr-FR")
+      : "-";
+
+    const values = [
+      date,
+      formatMoney(item.amount, item.currency),
+      item.payout_method,
+      item.payout_number,
+      statusLabel(item.status)
+    ];
+
+    values.forEach((value, index) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+
+      if (index === 4) {
+        const badge = document.createElement("span");
+
+        badge.className =
+          "badge " +
+          (item.status === "paid" ? "paid" :
+          item.status === "pending" ? "pending" :
+          "rejected");
+
+        badge.textContent = value;
+        cell.replaceChildren(badge);
+      }
+
+      row.appendChild(cell);
+    });
+
+    tbody.appendChild(row);
+  });
+}
+
+function calculateAvailable(earned, withdrawals) {
+  const reserved = {
+    USD: 0,
+    HTG: 0
+  };
+
+  withdrawals.forEach(item => {
+    if (
+      item.currency in reserved &&
+      (item.status === "pending" || item.status === "paid")
+    ) {
+      reserved[item.currency] += Number(item.amount);
+    }
+  });
+
+  availableBalances = {
+    USD: Math.max(0, (earned.USD || 0) - reserved.USD),
+    HTG: Math.max(0, (earned.HTG || 0) - reserved.HTG)
+  };
+
+  setText(
+    "availableUSD",
+    formatMoney(availableBalances.USD, "USD")
+  );
+
+  setText(
+    "availableHTG",
+    formatMoney(availableBalances.HTG, "HTG")
+  );
+}
+
+async function loadWithdrawals() {
+  const {
+    data,
+    error
+  } = await db
+    .from("affiliate_withdrawals")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data || [];
 }
 
 async function loadDashboard() {
@@ -579,7 +858,12 @@ async function loadDashboard() {
       return;
     }
 
-    const { data: affiliate, error } = await db
+    currentUser = user;
+
+    const {
+      data: affiliate,
+      error
+    } = await db
       .from("affiliates")
       .select("id, user_id, full_name, email, referral_code, status")
       .eq("user_id", user.id)
@@ -598,6 +882,8 @@ async function loadDashboard() {
       window.location.replace("affiliate-login.html");
       return;
     }
+
+    currentAffiliate = affiliate;
 
     setText("fullName", affiliate.full_name || "");
     setText("email", affiliate.email || user.email || "");
@@ -664,7 +950,16 @@ async function loadDashboard() {
       });
     }
 
-    renderOrders(orderList, productMap);
+    const totals = renderOrders(orderList, productMap);
+
+    const withdrawals = await loadWithdrawals();
+
+    renderWithdrawals(withdrawals);
+
+    calculateAvailable(
+      totals.approvedTotals,
+      withdrawals
+    );
 
   } catch (error) {
     console.error("Dashboard error:", error);
@@ -673,6 +968,81 @@ async function loadDashboard() {
       "Erreur : " + error.message;
   }
 }
+
+withdrawForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentAffiliate || !currentUser) {
+    message.textContent =
+      "Votre session n'est pas prête. Rechargez la page.";
+    return;
+  }
+
+  const currency =
+    document.getElementById("withdrawCurrency").value;
+
+  const amount =
+    Number(document.getElementById("withdrawAmount").value);
+
+  const method =
+    document.getElementById("payoutMethod").value;
+
+  const number =
+    document.getElementById("payoutNumber").value.trim();
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    message.textContent = "Veuillez saisir un montant valide.";
+    return;
+  }
+
+  if (number.length < 8) {
+    message.textContent =
+      "Veuillez saisir un numéro de téléphone valide.";
+    return;
+  }
+
+  if (amount > availableBalances[currency]) {
+    message.textContent =
+      "Le montant demandé dépasse votre commission disponible.";
+    return;
+  }
+
+  withdrawButton.disabled = true;
+  withdrawButton.textContent = "Envoi en cours...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await db.rpc(
+      "request_affiliate_withdrawal",
+      {
+        p_amount: amount,
+        p_currency: currency,
+        p_method: method,
+        p_number: number
+      }
+    );
+
+    if (error) throw error;
+
+    message.textContent =
+      "Votre demande de retrait a été envoyée avec succès !";
+
+    withdrawForm.reset();
+
+    await loadDashboard();
+
+  } catch (error) {
+    console.error("Withdrawal error:", error);
+
+    message.textContent =
+      "Impossible d'envoyer la demande : " + error.message;
+
+  } finally {
+    withdrawButton.disabled = false;
+    withdrawButton.textContent =
+      "Envoyer ma demande de retrait";
+  }
+});
 
 copyButton.addEventListener("click", async () => {
   if (!referralUrl) return;
