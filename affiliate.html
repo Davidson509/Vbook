@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Devenir affilié | V-BOOK</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #171717;
+      padding: 25px 15px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 35px auto;
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 5px 25px #0000000d;
+    }
+
+    .logo {
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .logo span {
+      color: #b68a45;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 23px;
+      margin: 20px 0 10px;
+    }
+
+    .intro {
+      text-align: center;
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .commission {
+      background: #f8f1e6;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .commission strong {
+      display: block;
+      font-size: 30px;
+      color: #a87932;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 14px 0 7px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      background: white;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #171717;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 22px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+    }
+
+    #message {
+      margin-top: 18px;
+      line-height: 1.6;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 22px;
+      color: #555;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">V-BOOK<span>.</span></div>
+
+  <h1>Devenir affilié</h1>
+
+  <p class="intro">
+    Rejoignez le programme d'affiliation V-BOOK,
+    partagez nos livres et gagnez des commissions
+    sur les ventes approuvées.
+  </p>
+
+  <div class="commission">
+    <strong>20%</strong>
+    Commission sur chaque vente approuvée
+  </div>
+
+  <form id="affiliateForm">
+
+    <label for="fullName">Nom complet</label>
+    <input
+      id="fullName"
+      type="text"
+      autocomplete="name"
+      required
+    >
+
+    <label for="email">Adresse e-mail</label>
+    <input
+      id="email"
+      type="email"
+      autocomplete="email"
+      required
+    >
+
+    <label for="password">Mot de passe</label>
+    <input
+      id="password"
+      type="password"
+      minlength="6"
+      autocomplete="new-password"
+      required
+    >
+
+    <label for="payoutMethod">Mode de paiement</label>
+    <select id="payoutMethod" required>
+      <option value="">Choisir</option>
+      <option value="MonCash">MonCash</option>
+      <option value="NatCash">NatCash</option>
+    </select>
+
+    <label for="payoutNumber">Numéro de réception</label>
+    <input
+      id="payoutNumber"
+      type="tel"
+      autocomplete="tel"
+      required
+    >
+
+    <button type="submit" id="registerButton">
+      Créer mon compte affilié
+    </button>
+
+  </form>
+
+  <p id="message" aria-live="polite"></p>
+<p style="margin-top:20px; text-align:center;">
+  Déjà membre ?
+  <a href="affiliate-login.html"
+     style="color:#a67c35; font-weight:bold; text-decoration:none;">
+    Connectez-vous ici
+  </a>
+</p>
+  <a href="index.html" class="back">
+    Retour à V-BOOK
+  </a>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+  "https://agefoxgrvxlkzcjozuge.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_u2Ivm2HqWZ66N5vZkSVjAA_zbIjJlcc";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("affiliateForm");
+const button = document.getElementById("registerButton");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  button.disabled = true;
+  button.textContent = "Inscription...";
+  message.textContent = "";
+
+  const fullName =
+    document.getElementById("fullName").value.trim();
+
+  const email =
+    document.getElementById("email").value.trim().toLowerCase();
+
+  const password =
+    document.getElementById("password").value;
+
+  const payoutMethod =
+    document.getElementById("payoutMethod").value;
+
+  const payoutNumber =
+    document.getElementById("payoutNumber").value.trim();
+
+  try {
+
+    const { data, error } = await db.auth.signUp({
+      email: email,
+      password: password,
+
+      options: {
+        data: {
+          full_name: fullName,
+          payout_method: payoutMethod,
+          payout_number: payoutNumber
+        }
+      }
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data.user) {
+      throw new Error(
+        "Impossible de créer le compte. Veuillez réessayer."
+      );
+    }
+
+    form.reset();
+
+    if (!data.session) {
+
+      message.textContent =
+        "Votre compte a été créé ! " +
+        "Consultez votre boîte e-mail et confirmez votre adresse. " +
+        "Votre demande d'affiliation est enregistrée et attend " +
+        "l'approbation de l'administration.";
+
+    } else {
+
+      message.textContent =
+        "Inscription réussie ! Votre demande d'affiliation " +
+        "est enregistrée et attend l'approbation de l'administration.";
+
+    }
+
+  } catch (error) {
+
+    console.error(error);
+
+    message.textContent =
+      "Erreur : " + error.message;
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Créer mon compte affilié";
+
+  }
+});
+</script>
+
+</body>
+</html>

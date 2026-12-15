@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion affilié | V-BOOK</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      color: #171717;
+      padding: 25px 15px;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: 55px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 5px 25px #0000000d;
+    }
+
+    .logo {
+      text-align: center;
+      font-size: 29px;
+      font-weight: bold;
+    }
+
+    .logo span { color: #b68a45; }
+
+    h1 {
+      text-align: center;
+      font-size: 23px;
+      margin: 25px 0 10px;
+    }
+
+    .intro {
+      text-align: center;
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 15px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #171717;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 23px;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; }
+
+    #message {
+      margin-top: 20px;
+      text-align: center;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 23px;
+      line-height: 2;
+    }
+
+    .links a {
+      color: #a87932;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logo">V-BOOK<span>.</span></div>
+
+  <h1>Espace affilié</h1>
+
+  <p class="intro">
+    Connectez-vous à votre compte affilié
+    pour accéder à votre espace personnel.
+  </p>
+
+  <form id="loginForm">
+    <label for="email">Adresse e-mail</label>
+    <input type="email" id="email" autocomplete="email" required>
+
+    <label for="password">Mot de passe</label>
+    <input type="password" id="password"
+      autocomplete="current-password" required>
+
+    <button type="submit" id="loginButton">
+      Se connecter
+    </button>
+  </form>
+
+  <p id="message" aria-live="polite"></p>
+
+  <div class="links">
+    <a href="affiliate.html">Devenir affilié</a>
+    <br>
+    <a href="index.html">Retour à V-BOOK</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+  "https://agefoxgrvxlkzcjozuge.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_u2Ivm2HqWZ66N5vZkSVjAA_zbIjJlcc";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("loginForm");
+const button = document.getElementById("loginButton");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  button.disabled = true;
+  button.textContent = "Connexion...";
+  message.textContent = "";
+
+  const email = document.getElementById("email")
+    .value.trim().toLowerCase();
+
+  const password = document.getElementById("password").value;
+
+  try {
+    const { data, error } =
+      await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    const { data: affiliate, error: affiliateError } =
+      await db
+        .from("affiliates")
+        .select("full_name, status")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+
+    if (affiliateError) throw affiliateError;
+
+    if (!affiliate) {
+      await db.auth.signOut();
+      throw new Error(
+        "Aucun profil affilié trouvé pour ce compte."
+      );
+    }
+
+    if (affiliate.status === "approved") {
+      message.textContent =
+        "Connexion réussie ! Redirection vers votre espace affilié...";
+
+      window.location.href = "affiliate-dashboard.html";
+      return;
+    }
+
+    if (affiliate.status === "pending") {
+      await db.auth.signOut();
+
+      message.textContent =
+        "Bonjour " + affiliate.full_name +
+        " ! Votre demande est encore en attente d'approbation. " +
+        "Vous recevrez accès à votre espace après validation.";
+
+      return;
+    }
+
+    if (affiliate.status === "rejected") {
+      await db.auth.signOut();
+
+      message.textContent =
+        "Votre demande d'affiliation a été refusée. " +
+        "Veuillez contacter l'administration de V-BOOK.";
+
+      return;
+    }
+
+    await db.auth.signOut();
+
+    throw new Error(
+      "Statut affilié inconnu. Contactez l'administration."
+    );
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Erreur : " + error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Se connecter";
+  }
+});
+</script>
+
+</body>
+</html>

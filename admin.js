@@ -1,0 +1,695 @@
+
+const SUPABASE_URL = "https://agefoxgrvxlkzcjozuge.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_u2Ivm2HqWZ66N5vZkSVjAA_zbIjJlcc";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+
+// =====================================
+// MESAJ ADMIN
+// =====================================
+
+function message(text, error = false) {
+  $("adminMessage").textContent = text;
+  $("adminMessage").style.color = error ? "red" : "green";
+}
+
+
+// =====================================
+// VERIFICATION ADMIN
+// =====================================
+
+async function checkAdmin() {
+  const { data: { user }, error: userError } =
+    await db.auth.getUser();
+
+  if (userError || !user) {
+    $("loginSection").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+    return;
+  }
+
+  const { data, error } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    await db.auth.signOut();
+
+    $("loginSection").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+
+    alert("Accès administrateur refusé.");
+    return;
+  }
+
+  $("loginSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  $("adminIdentity").textContent = user.email;
+
+  await loadDashboard();
+}
+
+
+// =====================================
+// CONNEXION ADMIN SANS CAPTCHA
+// =====================================
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("loginForm").querySelector(
+    "button[type='submit']"
+  );
+
+  button.disabled = true;
+  button.textContent = "Connexion...";
+
+  try {
+    const { error } = await db.auth.signInWithPassword({
+      email: $("adminEmail").value.trim(),
+      password: $("adminPassword").value
+    });
+
+    if (error) {
+      alert("Erreur : " + error.message);
+      return;
+    }
+
+    await checkAdmin();
+
+  } catch (error) {
+    alert("Erreur de connexion : " + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Se connecter";
+  }
+});
+
+
+// =====================================
+// DECONNEXION
+// =====================================
+
+$("logoutBtn").onclick = async () => {
+  await db.auth.signOut();
+  location.reload();
+};
+
+
+// =====================================
+// CHARGEMENT DASHBOARD
+// =====================================
+
+async function loadDashboard() {
+
+  const { data: products, error: pError } = await db
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (pError) {
+    message(pError.message, true);
+    return;
+  }
+
+  const { data: orders, error: oError } = await db
+    .from("orders")
+    .select("id, status, customer_name, customer_email, payment_method, receipt_path, product_id, created_at, products(title, price, currency)")
+    .order("created_at", { ascending: false });
+
+  if (oError) {
+    message(oError.message, true);
+    return;
+  }
+
+  $("totalProducts").textContent =
+    products.filter(p => p.is_active).length;
+
+  $("totalOrders").textContent = orders.length;
+
+  $("pendingOrders").textContent =
+    orders.filter(o => o.status === "pending").length;
+
+
+  // =====================================
+  // LIS PWODWI YO
+  // =====================================
+
+  const list = $("adminProductList");
+  list.innerHTML = "";
+
+  products.forEach(product => {
+
+    const item = document.createElement("div");
+    item.className = "admin-product";
+
+    const img = document.createElement("img");
+    img.src = product.cover_url || "";
+    img.alt = product.title;
+
+    const info = document.createElement("div");
+    info.style.flex = "1";
+
+    const title = document.createElement("strong");
+    title.textContent = product.title;
+
+    const price = document.createElement("p");
+    price.textContent =
+      product.price + " " + product.currency;
+
+    const status = document.createElement("p");
+
+    status.textContent = product.is_active
+      ? "Statut : Actif"
+      : "Statut : Désactivé";
+
+    status.style.color = product.is_active
+      ? "green"
+      : "#999";
+
+    const toggleButton = document.createElement("button");
+
+    toggleButton.className = product.is_active
+      ? "main-btn danger"
+      : "main-btn";
+
+    toggleButton.textContent = product.is_active
+      ? "Désactiver"
+      : "Réactiver";
+
+    toggleButton.onclick = async () => {
+
+      const newStatus = !product.is_active;
+
+      const confirmation = newStatus
+        ? "Réactiver ce livre ?"
+        : "Désactiver ce livre ? Il disparaîtra de la boutique, mais les anciennes commandes seront conservées.";
+
+      if (!confirm(confirmation)) return;
+
+      toggleButton.disabled = true;
+
+      const { error } = await db
+        .from("products")
+        .update({ is_active: newStatus })
+        .eq("id", product.id);
+
+      if (error) {
+        alert("Erreur : " + error.message);
+        toggleButton.disabled = false;
+        return;
+      }
+
+      alert(newStatus
+        ? "Livre réactivé avec succès !"
+        : "Livre désactivé avec succès !"
+      );
+
+      await loadDashboard();
+    };
+
+    info.append(title, price, status);
+    item.append(img, info, toggleButton);
+    list.appendChild(item);
+  });
+
+
+  // =====================================
+  // LIS KOMANN KLIYAN YO
+  // =====================================
+
+  const orderList = $("adminOrderList");
+  orderList.innerHTML = "";
+
+  for (const order of orders) {
+
+    const item = document.createElement("div");
+
+    item.className = "admin-product";
+    item.style.flexDirection = "column";
+    item.style.alignItems = "stretch";
+
+    const product = Array.isArray(order.products)
+      ? order.products[0]
+      : order.products;
+
+    const title = document.createElement("strong");
+
+    title.textContent =
+      product?.title || "Livre non disponible";
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      "Client : " + order.customer_name +
+      " | Email : " + order.customer_email +
+      " | Paiement : " + order.payment_method +
+      " | Statut : " + order.status;
+
+    item.append(title, details);
+
+
+    // RESI PEMAN
+
+    if (order.receipt_path) {
+
+      const { data: receiptData, error: receiptError } =
+        await db.storage
+          .from("Payment-receipts")
+          .createSignedUrl(order.receipt_path, 300);
+
+      if (!receiptError && receiptData?.signedUrl) {
+
+        const receipt = document.createElement("a");
+
+        receipt.href = receiptData.signedUrl;
+        receipt.target = "_blank";
+        receipt.rel = "noopener";
+
+        receipt.textContent =
+          "Voir le screenshot du paiement";
+
+        item.appendChild(receipt);
+
+      } else {
+
+        const errorText = document.createElement("p");
+
+        errorText.textContent =
+          "Resi a pa kapab ouvri : " +
+          (receiptError?.message || "Erreur inconnue");
+
+        item.appendChild(errorText);
+      }
+
+    } else {
+
+      const noReceipt = document.createElement("p");
+
+      noReceipt.textContent =
+        "Pa gen screenshot ki disponib.";
+
+      item.appendChild(noReceipt);
+    }
+
+
+    // APWOBASYON AK REFI KÒMANN
+
+    if (order.status === "pending") {
+
+      const approve = document.createElement("button");
+
+      approve.className = "main-btn";
+      approve.textContent = "Approuver";
+
+      approve.onclick = async () => {
+
+        approve.disabled = true;
+
+        const { error } = await db
+          .from("orders")
+          .update({ status: "approved" })
+          .eq("id", order.id);
+
+        if (error) {
+          alert(error.message);
+          approve.disabled = false;
+        } else {
+          alert("Kòmann apwouve !");
+          await loadDashboard();
+        }
+      };
+
+      const reject = document.createElement("button");
+
+      reject.className = "main-btn danger";
+      reject.textContent = "Refuser";
+
+      reject.onclick = async () => {
+
+        reject.disabled = true;
+
+        const { error } = await db
+          .from("orders")
+          .update({ status: "rejected" })
+          .eq("id", order.id);
+
+        if (error) {
+          alert(error.message);
+          reject.disabled = false;
+        } else {
+          alert("Kòmann refize.");
+          await loadDashboard();
+        }
+      };
+
+      item.append(approve, reject);
+    }
+
+    orderList.appendChild(item);
+  }
+
+
+  // CHARGER PARAMÈT PEMAN AK AFFILIÉS
+
+  await loadPaymentSettings();
+  await loadAffiliates();
+}
+
+
+// =====================================
+// GESTION DES AFFILIÉS
+// =====================================
+
+async function loadAffiliates() {
+
+  const affiliateList = $("adminAffiliateList");
+
+  if (!affiliateList) return;
+
+  affiliateList.innerHTML = "<p>Chargement des affiliés...</p>";
+
+  const { data: affiliates, error } = await db
+    .from("affiliates")
+    .select("user_id, full_name, email, referral_code, status")
+    .order("full_name", { ascending: true });
+
+  if (error) {
+    affiliateList.textContent =
+      "Erreur de chargement des affiliés : " + error.message;
+    return;
+  }
+
+  affiliateList.innerHTML = "";
+
+  if (!affiliates || affiliates.length === 0) {
+    affiliateList.textContent =
+      "Aucune demande d'affiliation pour le moment.";
+    return;
+  }
+
+  // COMPTEUR DEMANDES EN ATTENTE
+
+  const pendingCount = affiliates.filter(
+    affiliate => affiliate.status === "pending"
+  ).length;
+
+  const counter = document.createElement("p");
+
+  counter.textContent =
+    "Demandes en attente : " + pendingCount +
+    " | Total affiliés : " + affiliates.length;
+
+  affiliateList.appendChild(counter);
+
+
+  // AFFICHAGE DE CHAQUE AFFILIÉ
+
+  affiliates.forEach(affiliate => {
+
+    const item = document.createElement("div");
+    item.className = "affiliate-item";
+
+    const info = document.createElement("div");
+    info.className = "affiliate-info";
+
+    const name = document.createElement("strong");
+    name.textContent = affiliate.full_name || "Nom non renseigné";
+
+    const email = document.createElement("p");
+    email.textContent =
+      "Email : " + (affiliate.email || "Non renseigné");
+
+    const referral = document.createElement("p");
+    referral.textContent =
+      "Code affilié : " +
+      (affiliate.referral_code || "Non disponible");
+
+    const status = document.createElement("span");
+    status.className = "affiliate-status";
+
+    if (affiliate.status === "approved") {
+      status.textContent = "APPROUVÉ";
+      status.style.color = "green";
+    } else if (affiliate.status === "rejected") {
+      status.textContent = "REFUSÉ";
+      status.style.color = "red";
+    } else {
+      status.textContent = "EN ATTENTE";
+      status.style.color = "#a66b00";
+    }
+
+    info.append(name, email, referral, status);
+
+    item.appendChild(info);
+
+
+    // BOUTON POU APWOUVE OSWA REFIYE
+
+    if (affiliate.status === "pending") {
+
+      const actions = document.createElement("div");
+      actions.className = "affiliate-actions";
+
+      const approve = document.createElement("button");
+
+      approve.className = "main-btn approve-btn";
+      approve.textContent = "Approuver";
+
+      approve.onclick = async () => {
+
+        if (!confirm(
+          "Èske ou vle apwouve " +
+          (affiliate.full_name || "moun sa a") +
+          " kòm affilié V-BOOK ?"
+        )) return;
+
+        approve.disabled = true;
+
+        const { data, error } = await db
+          .from("affiliates")
+          .update({ status: "approved" })
+          .eq("user_id", affiliate.user_id)
+          .eq("status", "pending")
+          .select("user_id");
+
+        if (error) {
+          alert("Erè pandan apwobasyon : " + error.message);
+          approve.disabled = false;
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          alert("Demann sa a pa t modifye. Verifye dwa administratè yo.");
+          await loadAffiliates();
+          return;
+        }
+
+        alert("Affilié apwouve avèk siksè !");
+        await loadAffiliates();
+      };
+
+
+      const reject = document.createElement("button");
+
+      reject.className = "main-btn reject-btn";
+      reject.textContent = "Refuser";
+
+      reject.onclick = async () => {
+
+        if (!confirm(
+          "Èske ou vle refize demann affilié sa a ?"
+        )) return;
+
+        reject.disabled = true;
+
+        const { data, error } = await db
+          .from("affiliates")
+          .update({ status: "rejected" })
+          .eq("user_id", affiliate.user_id)
+          .eq("status", "pending")
+          .select("user_id");
+
+        if (error) {
+          alert("Erè pandan refi : " + error.message);
+          reject.disabled = false;
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          alert("Demann sa a pa t modifye. Verifye dwa administratè yo.");
+          await loadAffiliates();
+          return;
+        }
+
+        alert("Demann affilié la refize.");
+        await loadAffiliates();
+      };
+
+      actions.append(approve, reject);
+      item.appendChild(actions);
+    }
+
+    affiliateList.appendChild(item);
+  });
+}
+
+
+// =====================================
+// PARAMÈT PEMAN
+// =====================================
+
+$("paymentForm").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  const settings = [
+    {
+      setting_key: "moncash_number",
+      setting_value: $("moncashNumber").value.trim()
+    },
+    {
+      setting_key: "natcash_number",
+      setting_value: $("natcashNumber").value.trim()
+    }
+  ];
+
+  const { error } = await db
+    .from("site_settings")
+    .upsert(settings, { onConflict: "setting_key" });
+
+  if (error) {
+    alert(error.message);
+  } else {
+    alert("Numéros enregistrés !");
+  }
+});
+
+
+async function loadPaymentSettings() {
+
+  const { data, error } = await db
+    .from("site_settings")
+    .select("*");
+
+  if (error) return;
+
+  data.forEach(setting => {
+
+    if (setting.setting_key === "moncash_number") {
+      $("moncashNumber").value =
+        setting.setting_value || "";
+    }
+
+    if (setting.setting_key === "natcash_number") {
+      $("natcashNumber").value =
+        setting.setting_value || "";
+    }
+
+  });
+}
+
+
+// =====================================
+// AJOUT NOUVO LIV
+// =====================================
+
+$("productForm").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  const title = $("bookTitle").value.trim();
+  const titleHT = $("bookTitleHT").value.trim();
+  const price = Number($("bookPrice").value);
+  const currency = $("bookCurrency").value;
+  const description = $("bookDescription").value.trim();
+
+  const coverFile = $("bookCover").files[0];
+  const pdfFile = $("bookPDF").files[0];
+
+  if (!coverFile || !pdfFile) {
+    message("Chwazi foto ak PDF liv la.", true);
+    return;
+  }
+
+  message("Anrejistreman an ap fèt...");
+
+  const coverPath =
+    `${Date.now()}-${coverFile.name}`;
+
+  const pdfPath =
+    `${Date.now()}-${pdfFile.name}`;
+
+
+  // UPLOAD KOUVÈTI
+
+  const { error: coverError } = await db.storage
+    .from("Book-covers")
+    .upload(coverPath, coverFile);
+
+  if (coverError) {
+    message(coverError.message, true);
+    return;
+  }
+
+  const { data: coverData } = db.storage
+    .from("Book-covers")
+    .getPublicUrl(coverPath);
+
+
+  // UPLOAD PDF
+
+  const { error: pdfError } = await db.storage
+    .from("Book-pdfs")
+    .upload(pdfPath, pdfFile);
+
+  if (pdfError) {
+    message(pdfError.message, true);
+    return;
+  }
+
+
+  // ANREJISTRE PWODWI A
+
+  const { error } = await db
+    .from("products")
+    .insert({
+      title: title,
+      title_ht: titleHT,
+      description: description,
+      price: price,
+      currency: currency,
+      cover_url: coverData.publicUrl,
+      pdf_path: pdfPath,
+      is_active: true
+    });
+
+  if (error) {
+    message(error.message, true);
+    return;
+  }
+
+  $("productForm").reset();
+
+  message("Liv la ajoute avèk siksè !");
+
+  await loadDashboard();
+});
+
+
+// =====================================
+// DEMARAJ
+// =====================================
+
+checkAdmin();

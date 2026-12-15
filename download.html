@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V-BOOK | Mes téléchargements</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="download-page">
+    <h1>Mes téléchargements</h1>
+    <p>Entrez les informations de votre commande pour accéder à votre livre.</p>
+
+    <form id="downloadForm">
+      <label>Numéro de commande</label>
+      <input
+        type="text"
+        id="downloadOrderId"
+        placeholder="Votre numéro de commande"
+        required
+      >
+
+      <label>Code d'accès</label>
+      <input
+        type="text"
+        id="downloadToken"
+        placeholder="Exemple : 1234AB"
+        maxlength="6"
+        required
+      >
+
+      <label>Adresse e-mail</label>
+      <input
+        type="email"
+        id="downloadEmail"
+        placeholder="Votre e-mail"
+        required
+      >
+
+      <button type="submit" id="downloadButton">
+        Vérifier ma commande
+      </button>
+
+      <p id="downloadMessage"></p>
+    </form>
+
+    <a href="index.html">Retour à l'accueil</a>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="download.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V-BOOK | Administration</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    body { background:#f7f7f7; }
+    .admin-wrap { max-width:1050px; margin:40px auto; padding:20px; }
+    .admin-top {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:15px;
+      flex-wrap:wrap;
+    }
+    .admin-card {
+      background:white;
+      padding:22px;
+      border:1px solid #eee;
+      border-radius:9px;
+      margin-top:22px;
+    }
+    .admin-stats {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:15px;
+      margin-top:25px;
+    }
+    .stat {
+      background:white;
+      padding:20px;
+      border:1px solid #eee;
+      border-radius:8px;
+    }
+    .stat strong {
+      display:block;
+      font-size:28px;
+      margin-top:10px;
+    }
+    .admin-form {
+      display:grid;
+      gap:12px;
+      margin-top:20px;
+    }
+    .admin-form input,
+    .admin-form textarea,
+    .admin-form select {
+      width:100%;
+      padding:13px;
+      border:1px solid #ddd;
+      border-radius:5px;
+      font:inherit;
+    }
+    .admin-form textarea { min-height:90px; }
+    .admin-list {
+      display:grid;
+      gap:12px;
+      margin-top:20px;
+    }
+    .admin-product {
+      border:1px solid #eee;
+      padding:13px;
+      border-radius:6px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .admin-product img {
+      width:65px;
+      height:75px;
+      object-fit:cover;
+    }
+    .danger { background:#a52d2d; }
+    .logout { background:#555; }
+    .hidden { display:none !important; }
+    #adminMessage { margin-top:15px; font-size:13px; }
+
+    .affiliate-item {
+      border:1px solid #eee;
+      border-radius:8px;
+      padding:15px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:15px;
+      flex-wrap:wrap;
+    }
+    .affiliate-info { min-width:0; }
+    .affiliate-info p {
+      margin:5px 0;
+      overflow-wrap:anywhere;
+    }
+    .affiliate-actions {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .approve-btn { background:#18794e; }
+    .reject-btn { background:#a52d2d; }
+    .affiliate-status {
+      display:inline-block;
+      padding:5px 9px;
+      border-radius:5px;
+      background:#f1f1f1;
+      font-size:12px;
+      margin-top:5px;
+    }
+
+    @media(max-width:600px) {
+      .admin-stats { grid-template-columns:1fr; }
+      .admin-product { align-items:flex-start; }
+      .affiliate-item { align-items:flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="header">
+  <a href="index.html" class="logo">V-BOOK<span>.</span></a>
+  <span>ADMINISTRATION</span>
+</header>
+
+<main class="admin-wrap">
+
+  <section id="loginSection" class="admin-card">
+    <p class="eyebrow">ESPACE SÉCURISÉ</p>
+    <h2>Connexion administrateur</h2>
+
+    <form id="loginForm" class="admin-form">
+      <input id="adminEmail"
+        type="email"
+        placeholder="Adresse email"
+        required>
+
+      <input id="adminPassword"
+        type="password"
+        placeholder="Mot de passe"
+        required>
+
+      <button class="main-btn" type="submit">
+        Se connecter
+      </button>
+    </form>
+  </section>
+
+  <section id="dashboard" class="hidden">
+
+    <div class="admin-top">
+      <div>
+        <p class="eyebrow">V-BOOK MANAGEMENT</p>
+        <h1>Dashboard</h1>
+        <p id="adminIdentity"></p>
+      </div>
+
+      <button id="logoutBtn" class="main-btn logout">
+        Déconnexion
+      </button>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat">
+        Produits
+        <strong id="totalProducts">0</strong>
+      </div>
+
+      <div class="stat">
+        Commandes
+        <strong id="totalOrders">0</strong>
+      </div>
+
+      <div class="stat">
+        En attente
+        <strong id="pendingOrders">0</strong>
+      </div>
+    </div>
+
+    <section class="admin-card">
+      <h2>Ajouter un livre</h2>
+
+      <form id="productForm" class="admin-form">
+        <input id="bookTitle"
+          placeholder="Titre du livre" required>
+
+        <input id="bookTitleHT"
+          placeholder="Tit liv an Kreyòl">
+
+        <input id="bookPrice"
+          type="number"
+          min="0.01"
+          step="0.01"
+          placeholder="Prix" required>
+
+        <select id="bookCurrency">
+          <option value="USD">USD ($)</option>
+          <option value="HTG">HTG (Goud)</option>
+        </select>
+
+        <textarea id="bookDescription"
+          placeholder="Description du livre"></textarea>
+
+        <label>Foto kouvèti liv la</label>
+        <input id="bookCover"
+          type="file"
+          accept="image/*"
+          required>
+
+        <label>Fichye PDF la</label>
+        <input id="bookPDF"
+          type="file"
+          accept="application/pdf,.pdf"
+          required>
+
+        <button class="main-btn" type="submit">
+          Ajouter le livre
+        </button>
+      </form>
+
+      <p id="adminMessage" aria-live="polite"></p>
+    </section>
+
+    <section class="admin-card">
+      <h2>Gérer les produits</h2>
+      <div id="adminProductList" class="admin-list"></div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Commandes clients</h2>
+      <div id="adminOrderList" class="admin-list"></div>
+    </section>
+
+    <!-- GESTION DES AFFILIÉS -->
+    <section class="admin-card">
+      <h2>Gestion des affiliés</h2>
+      <p>Consultez les demandes et approuvez ou refusez les candidats affiliés.</p>
+
+      <div id="adminAffiliateList" class="admin-list">
+        <p>Chargement des demandes d'affiliation...</p>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Paramètres de paiement</h2>
+
+      <form id="paymentForm" class="admin-form">
+        <input id="moncashNumber"
+          placeholder="Numéro MonCash">
+
+        <input id="natcashNumber"
+          placeholder="Numéro NatCash">
+
+        <button class="main-btn" type="submit">
+          Enregistrer les numéros
+        </button>
+      </form>
+    </section>
+
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>

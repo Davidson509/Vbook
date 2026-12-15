@@ -1,0 +1,1422 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon espace affilié | V-BOOK</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f5f8;
+  color: #171717;
+  padding: 20px 14px;
+}
+
+.container {
+  max-width: 1050px;
+  margin: 20px auto;
+}
+
+.header, .card {
+  background: white;
+  padding: 24px;
+  border-radius: 15px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 20px #00000008;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.logo span {
+  color: #b68a45;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: 25px;
+  margin-bottom: 9px;
+}
+
+h2 {
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+
+.muted {
+  color: #737373;
+  line-height: 1.6;
+}
+
+.status {
+  display: inline-block;
+  padding: 8px 13px;
+  border-radius: 30px;
+  background: #e4f7e9;
+  color: #18763a;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.label {
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 9px;
+}
+
+.value {
+  font-size: 21px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid #eeeeee;
+  padding: 21px;
+  border-radius: 13px;
+  min-width: 0;
+}
+
+.stat-number {
+  font-size: 27px;
+  font-weight: bold;
+  color: #a87932;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+
+.stat-number.dark {
+  color: #171717;
+}
+
+.stat-number.green {
+  color: #18834a;
+}
+
+.stat-number.orange {
+  color: #bd7925;
+}
+
+.link-box {
+  background: #f4f5f8;
+  padding: 14px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  background: #171717;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.store-button {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 14px;
+  background: #b68a45;
+  color: white;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th, td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #eeeeee;
+  font-size: 13px;
+}
+
+th {
+  color: #777;
+  background: #f8f8f8;
+  font-weight: bold;
+}
+
+td {
+  line-height: 1.5;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.badge.approved {
+  background: #e4f7e9;
+  color: #18763a;
+}
+
+.badge.pending {
+  background: #fff2d9;
+  color: #93621c;
+}
+
+.badge.rejected {
+  background: #ffe8e8;
+  color: #a52a2a;
+}
+
+.empty {
+  text-align: center;
+  color: #777;
+  padding: 25px;
+}
+
+#message {
+  text-align: center;
+  line-height: 1.6;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+
+.logout {
+  background: #a52a2a;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .header, .card {
+    padding: 19px;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .stat-number {
+    font-size: 21px;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 350px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="logo">V-BOOK<span>.</span></div>
+
+    <div class="header-top">
+      <div>
+        <h1>Mon espace affilié</h1>
+        <p class="muted">Bienvenue dans votre espace personnel.</p>
+      </div>
+
+      <span id="status" class="status">Chargement...</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="profile-grid">
+      <div>
+        <p class="label">Nom complet</p>
+        <p class="value" id="fullName">Chargement...</p>
+      </div>
+
+      <div>
+        <p class="label">Adresse e-mail</p>
+        <p class="muted" id="email">Chargement...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <p class="label">Total des commissions gagnées</p>
+      <div class="stat-number" id="totalEarned">--</div>
+      <p class="muted" id="earnedCurrency"></p>
+    </div>
+
+    <div class="stat-card">
+      <p class="label">Ventes approuvées</p>
+      <div class="stat-number dark" id="approvedSales">0</div>
+    </div>
+
+    <div class="stat-card">
+      <p class="label">Commissions en attente</p>
+      <div class="stat-number orange" id="pendingEarned">--</div>
+      <p class="muted" id="pendingCurrency"></p>
+    </div>
+
+    <div class="stat-card">
+      <p class="label">Votre taux de commission</p>
+      <div class="stat-number">20%</div>
+      <p class="muted">Sur chaque vente approuvée.</p>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <h2>Informations sur votre affiliation</h2>
+
+    <p class="label">Votre code affilié</p>
+    <p class="value" id="referralCode">Chargement...</p>
+
+    <br>
+
+    <p class="label">Votre lien de partage</p>
+    <div class="link-box" id="referralLink">Chargement...</div>
+
+    <button id="copyButton" disabled>
+      Copier mon lien
+    </button>
+
+    <a
+      class="store-button"
+      id="storeButton"
+      href="https://vbook.vandariinterprise.workers.dev/"
+      target="_blank"
+      rel="noopener"
+    >
+      Visiter la bibliothèque V-BOOK
+    </a>
+  </div>
+
+  <div class="card">
+    <h2>Historique des ventes et commissions</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Commande</th>
+            <th>Date</th>
+            <th>Livre</th>
+            <th>Prix</th>
+            <th>Commission</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+
+        <tbody id="ordersTable">
+          <tr>
+            <td colspan="6" class="empty">
+              Chargement de vos ventes...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Informations financières</h2>
+
+    <p class="muted">
+      Votre commission est calculée à 20% sur chaque commande
+      approuvée attribuée à votre lien affilié.
+      Les commandes en attente ne sont pas encore comptabilisées
+      dans vos gains confirmés.
+    </p>
+
+    <p class="muted" style="margin-top:12px">
+      Les paiements aux affiliés seront affichés séparément
+      lorsque le système de gestion des versements sera configuré.
+    </p>
+  </div>
+
+  <p id="message" aria-live="polite"></p>
+
+  <button class="logout" id="logoutButton">
+    Se déconnecter
+  </button>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+  "https://agefoxgrvxlkzcjozuge.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_u2Ivm2HqWZ66N5vZkSVjAA_zbIjJlcc";
+
+const VBOOK_URL =
+  "https://vbook.vandariinterprise.workers.dev/";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const message = document.getElementById("message");
+const copyButton = document.getElementById("copyButton");
+
+let referralUrl = "";
+
+const COMMISSION_RATE = 0.20;
+
+function formatMoney(amount, currency) {
+  return Number(amount).toLocaleString("fr-FR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }) + " " + currency;
+}
+
+function displayStatus(status) {
+  const element = document.getElementById("status");
+
+  element.textContent =
+    status === "approved" ? "APPROUVÉ" :
+    status === "rejected" ? "REFUSÉ" :
+    "EN ATTENTE";
+
+  element.className = "status";
+}
+
+function addMoney(target, currency, amount) {
+  target[currency] = (target[currency] || 0) + amount;
+}
+
+function formatTotals(totals) {
+  const entries = Object.entries(totals);
+
+  if (!entries.length) return "0.00";
+
+  return entries.map(([currency, amount]) =>
+    formatMoney(amount, currency)
+  ).join(" / ");
+}
+
+function setText(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function renderOrders(orders, productMap) {
+  const tbody = document.getElementById("ordersTable");
+
+  tbody.replaceChildren();
+
+  if (!orders.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 6;
+    cell.className = "empty";
+    cell.textContent = "Aucune vente enregistrée pour le moment.";
+
+    row.appendChild(cell);
+    tbody.appendChild(row);
+    return;
+  }
+
+  const approvedTotals = {};
+  const pendingTotals = {};
+
+  let approvedCount = 0;
+
+  orders.forEach(order => {
+    const product = productMap[order.product_id];
+    const currency = product?.currency || "USD";
+    const price = Number(product?.price || 0);
+
+    const isApproved = order.status === "approved";
+    const isPending = order.status === "pending";
+
+    const commission =
+      isApproved || isPending
+        ? price * COMMISSION_RATE
+        : 0;
+
+    if (isApproved) {
+      approvedCount++;
+      addMoney(approvedTotals, currency, commission);
+    }
+
+    if (isPending) {
+      addMoney(pendingTotals, currency, commission);
+    }
+
+    const row = document.createElement("tr");
+
+    const values = [
+      order.order_number || order.id || "-",
+      order.created_at
+        ? new Date(order.created_at).toLocaleDateString("fr-FR")
+        : "-",
+      product?.title || "Livre indisponible",
+      product
+        ? formatMoney(price, currency)
+        : "-",
+      product && (isApproved || isPending)
+        ? formatMoney(commission, currency)
+        : "-",
+      isApproved ? "Approuvée" :
+      isPending ? "En attente" :
+      order.status === "rejected" ? "Refusée" :
+      order.status || "Inconnue"
+    ];
+
+    values.forEach((value, index) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+
+      if (index === 5) {
+        const badge = document.createElement("span");
+
+        badge.className =
+          "badge " +
+          (isApproved ? "approved" :
+          isPending ? "pending" :
+          "rejected");
+
+        badge.textContent = value;
+        cell.replaceChildren(badge);
+      }
+
+      row.appendChild(cell);
+    });
+
+    tbody.appendChild(row);
+  });
+
+  setText("approvedSales", String(approvedCount));
+  setText("totalEarned", formatTotals(approvedTotals));
+  setText("pendingEarned", formatTotals(pendingTotals));
+
+  setText("earnedCurrency", "Commissions confirmées");
+  setText("pendingCurrency", "Estimations non confirmées");
+}
+
+async function loadDashboard() {
+  try {
+    const {
+      data: { user },
+      error: authError
+    } = await db.auth.getUser();
+
+    if (authError || !user) {
+      window.location.replace("affiliate-login.html");
+      return;
+    }
+
+    // Récupérer le profil affilié avec son ID de table.
+    const { data: affiliate, error } = await db
+      .from("affiliates")
+      .select("id, user_id, full_name, email, referral_code, status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!affiliate) {
+      throw new Error(
+        "Profil affilié introuvable. Contactez V-BOOK."
+      );
+    }
+
+    if (affiliate.status !== "approved") {
+      await db.auth.signOut();
+      window.location.replace("affiliate-login.html");
+      return;
+    }
+
+    setText("fullName", affiliate.full_name || "");
+    setText("email", affiliate.email || user.email || "");
+    setText("referralCode", affiliate.referral_code || "");
+
+    displayStatus(affiliate.status);
+
+    if (!affiliate.referral_code) {
+      throw new Error("Code affilié introuvable.");
+    }
+
+    const storeUrl = new URL(VBOOK_URL);
+
+    storeUrl.searchParams.set(
+      "ref",
+      affiliate.referral_code
+    );
+
+    referralUrl = storeUrl.href;
+
+    setText("referralLink", referralUrl);
+
+    document.getElementById("storeButton").href =
+      referralUrl;
+
+    copyButton.disabled = false;
+
+    // Récupérer les commandes avec affiliates.id.
+    const {
+      data: affiliateOrders,
+      error: ordersError
+    } = await db
+      .from("orders")
+      .select("*")
+      .eq("affiliate_id", affiliate.id)
+      .order("created_at", { ascending: false });
+
+    if (ordersError) throw ordersError;
+
+    // Utiliser le bon nom de variable.
+    const orderList = affiliateOrders || [];
+
+    const productIds = [
+      ...new Set(
+        orderList
+          .map(order => order.product_id)
+          .filter(Boolean)
+      )
+    ];
+
+    let productMap = {};
+
+    if (productIds.length) {
+      const {
+        data: productData,
+        error: productError
+      } = await db
+        .from("products")
+        .select("id, title, price, currency")
+        .in("id", productIds);
+
+      if (productError) throw productError;
+
+      (productData || []).forEach(product => {
+        productMap[product.id] = product;
+      });
+    }
+
+    renderOrders(orderList, productMap);
+
+  } catch (error) {
+    console.error("Dashboard error:", error);
+
+    message.textContent =
+      "Erreur : " + error.message;
+  }
+}
+
+// Copier le lien affilié.
+copyButton.addEventListener("click", async () => {
+  if (!referralUrl) return;
+
+  try {
+    await navigator.clipboard.writeText(referralUrl);
+
+    message.textContent =
+      "Votre lien affilié a été copié avec succès !";
+
+  } catch (error) {
+    message.textContent =
+      "Impossible de copier automatiquement. Sélectionnez le lien pour le copier.";
+  }
+});
+
+// Déconnexion.
+document.getElementById("logoutButton")
+  .addEventListener("click", async () => {
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      message.textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    window.location.replace("affiliate-login.html");
+  });
+
+loadDashboard();
+</script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon espace affilié | V-BOOK</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f5f8;
+  color: #171717;
+  padding: 20px 14px;
+}
+
+.container {
+  max-width: 1050px;
+  margin: 20px auto;
+}
+
+.header, .card {
+  background: white;
+  padding: 24px;
+  border-radius: 15px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 20px #00000008;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.logo span {
+  color: #b68a45;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-size: 25px;
+  margin-bottom: 9px;
+}
+
+h2 {
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+
+.muted {
+  color: #737373;
+  line-height: 1.6;
+}
+
+.status {
+  display: inline-block;
+  padding: 8px 13px;
+  border-radius: 30px;
+  background: #e4f7e9;
+  color: #18763a;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.label {
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 9px;
+}
+
+.value {
+  font-size: 21px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid #eeeeee;
+  padding: 21px;
+  border-radius: 13px;
+  min-width: 0;
+}
+
+.stat-number {
+  font-size: 27px;
+  font-weight: bold;
+  color: #a87932;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+
+.stat-number.dark {
+  color: #171717;
+}
+
+.stat-number.green {
+  color: #18834a;
+}
+
+.stat-number.orange {
+  color: #bd7925;
+}
+
+.link-box {
+  background: #f4f5f8;
+  padding: 14px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  background: #171717;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 10px;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+.store-button {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 14px;
+  background: #b68a45;
+  color: white;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th, td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #eeeeee;
+  font-size: 13px;
+}
+
+th {
+  color: #777;
+  background: #f8f8f8;
+  font-weight: bold;
+}
+
+td {
+  line-height: 1.5;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.badge.approved {
+  background: #e4f7e9;
+  color: #18763a;
+}
+
+.badge.pending {
+  background: #fff2d9;
+  color: #93621c;
+}
+
+.badge.rejected {
+  background: #ffe8e8;
+  color: #a52a2a;
+}
+
+.empty {
+  text-align: center;
+  color: #777;
+  padding: 25px;
+}
+
+#message {
+  text-align: center;
+  line-height: 1.6;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+
+.logout {
+  background: #a52a2a;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .header, .card {
+    padding: 19px;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .stat-number {
+    font-size: 21px;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 350px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="logo">V-BOOK<span>.</span></div>
+
+    <div class="header-top">
+      <div>
+        <h1>Mon espace affilié</h1>
+        <p class="muted">Bienvenue dans votre espace personnel.</p>
+      </div>
+
+      <span id="status" class="status">Chargement...</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="profile-grid">
+      <div>
+        <p class="label">Nom complet</p>
+        <p class="value" id="fullName">Chargement...</p>
+      </div>
+
+      <div>
+        <p class="label">Adresse e-mail</p>
+        <p class="muted" id="email">Chargement...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <p class="label">Total des commissions gagnées</p>
+      <div class="stat-number" id="totalEarned">--</div>
+      <p class="muted" id="earnedCurrency"></p>
+    </div>
+
+    <div class="stat-card">
+      <p class="label">Ventes approuvées</p>
+      <div class="stat-number dark" id="approvedSales">0</div>
+    </div>
+
+    <div class="stat-card">
+      <p class="label">Commissions en attente</p>
+      <div class="stat-number orange" id="pendingEarned">--</div>
+      <p class="muted" id="pendingCurrency"></p>
+    </div>
+
+    <div class="stat-card">
+      <p class="label">Votre taux de commission</p>
+      <div class="stat-number">20%</div>
+      <p class="muted">Sur chaque vente approuvée.</p>
+    </div>
+
+  </div>
+
+  <div class="card">
+    <h2>Informations sur votre affiliation</h2>
+
+    <p class="label">Votre code affilié</p>
+    <p class="value" id="referralCode">Chargement...</p>
+
+    <br>
+
+    <p class="label">Votre lien de partage</p>
+    <div class="link-box" id="referralLink">Chargement...</div>
+
+    <button id="copyButton" disabled>
+      Copier mon lien
+    </button>
+
+    <a
+      class="store-button"
+      id="storeButton"
+      href="https://vbook.vandariinterprise.workers.dev/"
+      target="_blank"
+      rel="noopener"
+    >
+      Visiter la bibliothèque V-BOOK
+    </a>
+  </div>
+
+  <div class="card">
+    <h2>Historique des ventes et commissions</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Commande</th>
+            <th>Date</th>
+            <th>Livre</th>
+            <th>Prix</th>
+            <th>Commission</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+
+        <tbody id="ordersTable">
+          <tr>
+            <td colspan="6" class="empty">
+              Chargement de vos ventes...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Informations financières</h2>
+
+    <p class="muted">
+      Votre commission est calculée à 20% sur chaque commande
+      approuvée attribuée à votre lien affilié.
+      Les commandes en attente ne sont pas encore comptabilisées
+      dans vos gains confirmés.
+    </p>
+
+    <p class="muted" style="margin-top:12px">
+      Les paiements aux affiliés seront affichés séparément
+      lorsque le système de gestion des versements sera configuré.
+    </p>
+  </div>
+
+  <p id="message" aria-live="polite"></p>
+
+  <button class="logout" id="logoutButton">
+    Se déconnecter
+  </button>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+  "https://agefoxgrvxlkzcjozuge.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_u2Ivm2HqWZ66N5vZkSVjAA_zbIjJlcc";
+
+const VBOOK_URL =
+  "https://vbook.vandariinterprise.workers.dev/";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const message = document.getElementById("message");
+const copyButton = document.getElementById("copyButton");
+
+let referralUrl = "";
+
+const COMMISSION_RATE = 0.20;
+
+function formatMoney(amount, currency) {
+  return Number(amount).toLocaleString("fr-FR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }) + " " + currency;
+}
+
+function displayStatus(status) {
+  const element = document.getElementById("status");
+
+  element.textContent =
+    status === "approved" ? "APPROUVÉ" :
+    status === "rejected" ? "REFUSÉ" :
+    "EN ATTENTE";
+
+  element.className = "status";
+}
+
+function addMoney(target, currency, amount) {
+  target[currency] = (target[currency] || 0) + amount;
+}
+
+function formatTotals(totals) {
+  const entries = Object.entries(totals);
+
+  if (!entries.length) return "0.00";
+
+  return entries.map(([currency, amount]) =>
+    formatMoney(amount, currency)
+  ).join(" / ");
+}
+
+function setText(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function renderOrders(orders, productMap) {
+  const tbody = document.getElementById("ordersTable");
+
+  tbody.replaceChildren();
+
+  if (!orders.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 6;
+    cell.className = "empty";
+    cell.textContent = "Aucune vente enregistrée pour le moment.";
+
+    row.appendChild(cell);
+    tbody.appendChild(row);
+    return;
+  }
+
+  const approvedTotals = {};
+  const pendingTotals = {};
+
+  let approvedCount = 0;
+
+  orders.forEach(order => {
+    const product = productMap[order.product_id];
+    const currency = product?.currency || "USD";
+    const price = Number(product?.price || 0);
+
+    const isApproved = order.status === "approved";
+    const isPending = order.status === "pending";
+
+    const commission =
+      isApproved || isPending
+        ? price * COMMISSION_RATE
+        : 0;
+
+    if (isApproved) {
+      approvedCount++;
+      addMoney(approvedTotals, currency, commission);
+    }
+
+    if (isPending) {
+      addMoney(pendingTotals, currency, commission);
+    }
+
+    const row = document.createElement("tr");
+
+    const values = [
+      order.order_number || order.id || "-",
+      order.created_at
+        ? new Date(order.created_at).toLocaleDateString("fr-FR")
+        : "-",
+      product?.title || "Livre indisponible",
+      product
+        ? formatMoney(price, currency)
+        : "-",
+      product && (isApproved || isPending)
+        ? formatMoney(commission, currency)
+        : "-",
+      isApproved ? "Approuvée" :
+      isPending ? "En attente" :
+      order.status === "rejected" ? "Refusée" :
+      order.status || "Inconnue"
+    ];
+
+    values.forEach((value, index) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+
+      if (index === 5) {
+        const badge = document.createElement("span");
+        badge.className =
+          "badge " +
+          (isApproved ? "approved" :
+          isPending ? "pending" :
+          "rejected");
+
+        badge.textContent = value;
+        cell.replaceChildren(badge);
+      }
+
+      row.appendChild(cell);
+    });
+
+    tbody.appendChild(row);
+  });
+
+  setText("approvedSales", String(approvedCount));
+  setText("totalEarned", formatTotals(approvedTotals));
+  setText("pendingEarned", formatTotals(pendingTotals));
+
+  setText(
+    "earnedCurrency",
+    "Commissions confirmées"
+  );
+
+  setText(
+    "pendingCurrency",
+    "Estimations non confirmées"
+  );
+}
+
+async function loadDashboard() {
+  try {
+    const {
+      data: { user },
+      error: authError
+    } = await db.auth.getUser();
+
+    if (authError || !user) {
+      window.location.replace("affiliate-login.html");
+      return;
+    }
+
+    const { data: affiliate, error } = await db
+      .from("affiliates")
+      .select("full_name, email, referral_code, status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!affiliate) {
+      throw new Error(
+        "Profil affilié introuvable. Contactez V-BOOK."
+      );
+    }
+
+    if (affiliate.status !== "approved") {
+      await db.auth.signOut();
+      window.location.replace("affiliate-login.html");
+      return;
+    }
+
+    setText("fullName", affiliate.full_name || "");
+    setText("email", affiliate.email || user.email || "");
+    setText("referralCode", affiliate.referral_code || "");
+
+    displayStatus(affiliate.status);
+
+    if (!affiliate.referral_code) {
+      throw new Error("Code affilié introuvable.");
+    }
+
+    const storeUrl = new URL(VBOOK_URL);
+
+    storeUrl.searchParams.set(
+      "ref",
+      affiliate.referral_code
+    );
+
+    referralUrl = storeUrl.href;
+
+    setText("referralLink", referralUrl);
+
+    document.getElementById("storeButton").href =
+      referralUrl;
+
+    copyButton.disabled = false;
+
+    // Récupération des commandes attribuées à cet affilié.
+    const { data: affiliateOrders, error: ordersError } = await db
+  .from("orders")
+  .select("*")
+  .eq("affiliate_id", affiliate.id)
+  .order("created_at", { ascending: false });
+
+    if (ordersError) throw ordersError;
+
+    const orderList = orders || [];
+
+    const productIds = [
+      ...new Set(orderList.map(order => order.product_id).filter(Boolean))
+    ];
+
+    let productMap = {};
+
+    if (productIds.length) {
+      const { data: productData, error: productError } = await db
+        .from("products")
+        .select("id, title, price, currency")
+        .in("id", productIds);
+
+      if (productError) throw productError;
+
+      (productData || []).forEach(product => {
+        productMap[product.id] = product;
+      });
+    }
+
+    renderOrders(orderList, productMap);
+
+  } catch (error) {
+    console.error("Dashboard error:", error);
+
+    message.textContent =
+      "Erreur : " + error.message;
+  }
+}
+
+copyButton.addEventListener("click", async () => {
+  if (!referralUrl) return;
+
+  try {
+    await navigator.clipboard.writeText(referralUrl);
+
+    message.textContent =
+      "Votre lien affilié a été copié avec succès !";
+
+  } catch (error) {
+    message.textContent =
+      "Impossible de copier automatiquement. Sélectionnez le lien pour le copier.";
+  }
+});
+
+document.getElementById("logoutButton")
+  .addEventListener("click", async () => {
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      message.textContent = "Erreur : " + error.message;
+      return;
+    }
+
+    window.location.replace("affiliate-login.html");
+  });
+
+loadDashboard();
+</script>
+
+</body>
+</html>
