@@ -61,7 +61,7 @@ async function checkAdmin() {
 
 
 // =====================================
-// CONNEXION ADMIN SANS CAPTCHA
+// CONNEXION ADMIN
 // =====================================
 
 $("loginForm").addEventListener("submit", async event => {
@@ -361,10 +361,11 @@ async function loadDashboard() {
   }
 
 
-  // CHARGER PARAMÈT PEMAN AK AFFILIÉS
+  // CHARGER PARAMÈT PEMAN, AFFILIÉS AK RETRÈ YO
 
   await loadPaymentSettings();
   await loadAffiliates();
+  await loadWithdrawals();
 }
 
 
@@ -399,8 +400,6 @@ async function loadAffiliates() {
     return;
   }
 
-  // COMPTEUR DEMANDES EN ATTENTE
-
   const pendingCount = affiliates.filter(
     affiliate => affiliate.status === "pending"
   ).length;
@@ -413,8 +412,6 @@ async function loadAffiliates() {
 
   affiliateList.appendChild(counter);
 
-
-  // AFFICHAGE DE CHAQUE AFFILIÉ
 
   affiliates.forEach(affiliate => {
 
@@ -454,8 +451,6 @@ async function loadAffiliates() {
 
     item.appendChild(info);
 
-
-    // BOUTON POU APWOUVE OSWA REFIYE
 
     if (affiliate.status === "pending") {
 
@@ -542,6 +537,288 @@ async function loadAffiliates() {
     }
 
     affiliateList.appendChild(item);
+  });
+}
+
+
+// =====================================
+// DEMANDES DE RETRAIT DES AFFILIÉS
+// =====================================
+
+async function loadWithdrawals() {
+
+  const withdrawalList = $("adminWithdrawalList");
+
+  if (!withdrawalList) return;
+
+  withdrawalList.innerHTML =
+    "<p>Chargement des demandes de retrait...</p>";
+
+  const { data: withdrawals, error } = await db
+    .from("affiliate_withdrawals")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    withdrawalList.textContent =
+      "Erreur de chargement des retraits : " + error.message;
+    return;
+  }
+
+  withdrawalList.innerHTML = "";
+
+  if (!withdrawals || withdrawals.length === 0) {
+    withdrawalList.textContent =
+      "Aucune demande de retrait pour le moment.";
+    return;
+  }
+
+
+  // CHACHE ENFÒMASYON AFILIYE YO
+
+  const affiliateIds = [
+    ...new Set(withdrawals.map(w => w.affiliate_id))
+  ];
+
+  const { data: affiliates, error: affiliateError } = await db
+    .from("affiliates")
+    .select("id, full_name, email")
+    .in("id", affiliateIds);
+
+  if (affiliateError) {
+    withdrawalList.textContent =
+      "Erreur de chargement des informations affiliés : " +
+      affiliateError.message;
+    return;
+  }
+
+  const affiliateMap = new Map(
+    (affiliates || []).map(a => [a.id, a])
+  );
+
+
+  // KONTÈ DEMAND YO
+
+  const pendingCount = withdrawals.filter(
+    w => w.status === "pending"
+  ).length;
+
+  const paidCount = withdrawals.filter(
+    w => w.status === "paid"
+  ).length;
+
+  const rejectedCount = withdrawals.filter(
+    w => w.status === "rejected"
+  ).length;
+
+  const counter = document.createElement("p");
+
+  counter.textContent =
+    "En attente : " + pendingCount +
+    " | Payées : " + paidCount +
+    " | Refusées : " + rejectedCount;
+
+  withdrawalList.appendChild(counter);
+
+
+  // AFICHE CHAK DEMANN
+
+  withdrawals.forEach(withdrawal => {
+
+    const affiliate = affiliateMap.get(
+      withdrawal.affiliate_id
+    );
+
+    const item = document.createElement("div");
+    item.className = "withdrawal-item";
+
+    const info = document.createElement("div");
+    info.className = "withdrawal-info";
+
+    const name = document.createElement("strong");
+
+    name.textContent =
+      affiliate?.full_name || "Affilié inconnu";
+
+    const email = document.createElement("p");
+
+    email.textContent =
+      "Email : " + (affiliate?.email || "Non renseigné");
+
+    const amount = document.createElement("p");
+
+    amount.textContent =
+      "Montant demandé : " +
+      Number(withdrawal.amount).toFixed(2) +
+      " " + withdrawal.currency;
+
+    const method = document.createElement("p");
+
+    method.textContent =
+      "Méthode : " + withdrawal.payout_method;
+
+    const phone = document.createElement("p");
+
+    phone.textContent =
+      "Numéro de paiement : " + withdrawal.payout_number;
+
+    const date = document.createElement("p");
+
+    date.textContent =
+      "Date : " +
+      new Date(withdrawal.created_at).toLocaleString("fr-FR");
+
+    const status = document.createElement("span");
+
+    status.className = "withdrawal-status";
+
+    if (withdrawal.status === "paid") {
+      status.textContent = "PAYÉ";
+      status.style.color = "green";
+    } else if (withdrawal.status === "rejected") {
+      status.textContent = "REFUSÉ";
+      status.style.color = "red";
+    } else {
+      status.textContent = "EN ATTENTE";
+      status.style.color = "#a66b00";
+    }
+
+    info.append(
+      name,
+      email,
+      amount,
+      method,
+      phone,
+      date,
+      status
+    );
+
+    item.appendChild(info);
+
+
+    // BOUTONS DE TRAITEMENT
+
+    if (withdrawal.status === "pending") {
+
+      const actions = document.createElement("div");
+      actions.className = "withdrawal-actions";
+
+      // MARQUER COMME PAYÉ
+
+      const paidButton = document.createElement("button");
+
+      paidButton.className = "main-btn paid-btn";
+      paidButton.textContent = "Marquer comme payé";
+
+      paidButton.onclick = async () => {
+
+        const confirmation = confirm(
+          "Èske ou deja voye " +
+          Number(withdrawal.amount).toFixed(2) +
+          " " + withdrawal.currency +
+          " bay afilye sa a sou " +
+          withdrawal.payout_method +
+          " nan nimewo " +
+          withdrawal.payout_number +
+          " ?\n\n" +
+          "Peze OK sèlman si peman an deja fèt."
+        );
+
+        if (!confirmation) return;
+
+        paidButton.disabled = true;
+
+        const { data, error } = await db
+          .from("affiliate_withdrawals")
+          .update({
+            status: "paid",
+            processed_at: new Date().toISOString()
+          })
+          .eq("id", withdrawal.id)
+          .eq("status", "pending")
+          .select("id");
+
+        if (error) {
+          alert(
+            "Erè pandan anrejistreman peman an : " +
+            error.message
+          );
+
+          paidButton.disabled = false;
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          alert(
+            "Demann sa a deja trete oswa li pa disponib ankò."
+          );
+
+          await loadWithdrawals();
+          return;
+        }
+
+        alert("Demann retrè a make kòm PEYE.");
+
+        await loadWithdrawals();
+      };
+
+
+      // REFIZE DEMANN LAN
+
+      const rejectButton = document.createElement("button");
+
+      rejectButton.className =
+        "main-btn withdrawal-reject-btn";
+
+      rejectButton.textContent = "Refuser";
+
+      rejectButton.onclick = async () => {
+
+        if (!confirm(
+          "Èske ou sèten ou vle refize demann retrè sa a ?"
+        )) return;
+
+        rejectButton.disabled = true;
+
+        const { data, error } = await db
+          .from("affiliate_withdrawals")
+          .update({
+            status: "rejected",
+            processed_at: new Date().toISOString()
+          })
+          .eq("id", withdrawal.id)
+          .eq("status", "pending")
+          .select("id");
+
+        if (error) {
+          alert(
+            "Erè pandan refi demann lan : " +
+            error.message
+          );
+
+          rejectButton.disabled = false;
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          alert(
+            "Demann sa a deja trete oswa li pa disponib ankò."
+          );
+
+          await loadWithdrawals();
+          return;
+        }
+
+        alert("Demann retrè a refize.");
+
+        await loadWithdrawals();
+      };
+
+      actions.append(paidButton, rejectButton);
+      item.appendChild(actions);
+    }
+
+    withdrawalList.appendChild(item);
   });
 }
 
