@@ -9,7 +9,13 @@
 
   <style>
     body { background:#f7f7f7; }
-    .admin-wrap { max-width:1050px; margin:40px auto; padding:20px; }
+
+    .admin-wrap {
+      max-width:1050px;
+      margin:40px auto;
+      padding:20px;
+    }
+
     .admin-top {
       display:flex;
       justify-content:space-between;
@@ -17,6 +23,7 @@
       gap:15px;
       flex-wrap:wrap;
     }
+
     .admin-card {
       background:white;
       padding:22px;
@@ -24,28 +31,33 @@
       border-radius:9px;
       margin-top:22px;
     }
+
     .admin-stats {
       display:grid;
       grid-template-columns:repeat(3,1fr);
       gap:15px;
       margin-top:25px;
     }
+
     .stat {
       background:white;
       padding:20px;
       border:1px solid #eee;
       border-radius:8px;
     }
+
     .stat strong {
       display:block;
       font-size:28px;
       margin-top:10px;
     }
+
     .admin-form {
       display:grid;
       gap:12px;
       margin-top:20px;
     }
+
     .admin-form input,
     .admin-form textarea,
     .admin-form select {
@@ -55,12 +67,15 @@
       border-radius:5px;
       font:inherit;
     }
+
     .admin-form textarea { min-height:90px; }
+
     .admin-list {
       display:grid;
       gap:12px;
       margin-top:20px;
     }
+
     .admin-product {
       border:1px solid #eee;
       padding:13px;
@@ -69,15 +84,21 @@
       gap:12px;
       align-items:center;
     }
+
     .admin-product img {
       width:65px;
       height:75px;
       object-fit:cover;
     }
+
     .danger { background:#a52d2d; }
     .logout { background:#555; }
     .hidden { display:none !important; }
-    #adminMessage { margin-top:15px; font-size:13px; }
+
+    #adminMessage {
+      margin-top:15px;
+      font-size:13px;
+    }
 
     .affiliate-item {
       border:1px solid #eee;
@@ -89,18 +110,23 @@
       gap:15px;
       flex-wrap:wrap;
     }
+
     .affiliate-info { min-width:0; }
+
     .affiliate-info p {
       margin:5px 0;
       overflow-wrap:anywhere;
     }
+
     .affiliate-actions {
       display:flex;
       gap:8px;
       flex-wrap:wrap;
     }
+
     .approve-btn { background:#18794e; }
     .reject-btn { background:#a52d2d; }
+
     .affiliate-status {
       display:inline-block;
       padding:5px 9px;
@@ -110,10 +136,51 @@
       margin-top:5px;
     }
 
+    /* DEMANDES DE RETRAIT */
+    .withdrawal-item {
+      border:1px solid #e5e5e5;
+      border-radius:8px;
+      padding:16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:15px;
+      flex-wrap:wrap;
+    }
+
+    .withdrawal-info {
+      min-width:0;
+      flex:1;
+    }
+
+    .withdrawal-info p {
+      margin:6px 0;
+      overflow-wrap:anywhere;
+    }
+
+    .withdrawal-actions {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .paid-btn { background:#18794e; }
+    .withdrawal-reject-btn { background:#a52d2d; }
+
+    .withdrawal-status {
+      display:inline-block;
+      padding:5px 9px;
+      border-radius:5px;
+      background:#f1f1f1;
+      font-size:12px;
+      margin-top:7px;
+    }
+
     @media(max-width:600px) {
       .admin-stats { grid-template-columns:1fr; }
       .admin-product { align-items:flex-start; }
       .affiliate-item { align-items:flex-start; }
+      .withdrawal-item { align-items:flex-start; }
     }
   </style>
 </head>
@@ -236,10 +303,28 @@
     <!-- GESTION DES AFFILIÉS -->
     <section class="admin-card">
       <h2>Gestion des affiliés</h2>
-      <p>Consultez les demandes et approuvez ou refusez les candidats affiliés.</p>
+      <p>
+        Consultez les demandes et approuvez ou refusez
+        les candidats affiliés.
+      </p>
 
       <div id="adminAffiliateList" class="admin-list">
         <p>Chargement des demandes d'affiliation...</p>
+      </div>
+    </section>
+
+    <!-- NOUVELLE SECTION : RETRAITS DES AFFILIÉS -->
+    <section class="admin-card">
+      <h2>Demandes de retrait des affiliés</h2>
+
+      <p>
+        Consultez les demandes de paiement des commissions
+        et confirmez les versements après avoir effectué
+        le paiement MonCash ou NatCash.
+      </p>
+
+      <div id="adminWithdrawalList" class="admin-list">
+        <p>Chargement des demandes de retrait...</p>
       </div>
     </section>
 
