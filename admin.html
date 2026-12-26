@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -100,6 +99,24 @@
       font-size:13px;
     }
 
+    /* BOUTON NOTIFICATIONS */
+    .admin-controls {
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+
+    .push-btn {
+      background:#18794e;
+    }
+
+    #adminPushMessage {
+      font-size:13px;
+      margin:10px 0 0;
+      overflow-wrap:anywhere;
+    }
+
     .affiliate-item {
       border:1px solid #eee;
       border-radius:8px;
@@ -177,10 +194,21 @@
     }
 
     @media(max-width:600px) {
-      .admin-stats { grid-template-columns:1fr; }
-      .admin-product { align-items:flex-start; }
-      .affiliate-item { align-items:flex-start; }
-      .withdrawal-item { align-items:flex-start; }
+      .admin-stats {
+        grid-template-columns:1fr;
+      }
+
+      .admin-product {
+        align-items:flex-start;
+      }
+
+      .affiliate-item {
+        align-items:flex-start;
+      }
+
+      .withdrawal-item {
+        align-items:flex-start;
+      }
     }
   </style>
 </head>
@@ -199,15 +227,19 @@
     <h2>Connexion administrateur</h2>
 
     <form id="loginForm" class="admin-form">
-      <input id="adminEmail"
+      <input
+        id="adminEmail"
         type="email"
         placeholder="Adresse email"
-        required>
+        required
+      >
 
-      <input id="adminPassword"
+      <input
+        id="adminPassword"
         type="password"
         placeholder="Mot de passe"
-        required>
+        required
+      >
 
       <button class="main-btn" type="submit">
         Se connecter
@@ -224,10 +256,29 @@
         <p id="adminIdentity"></p>
       </div>
 
-      <button id="logoutBtn" class="main-btn logout">
-        Déconnexion
-      </button>
+      <!-- BOUTONS ADMINISTRATEUR -->
+      <div class="admin-controls">
+
+        <button
+          id="adminPushBtn"
+          type="button"
+          class="main-btn push-btn"
+        >
+          🔔 Activer les notifications
+        </button>
+
+        <button
+          id="logoutBtn"
+          type="button"
+          class="main-btn logout"
+        >
+          Déconnexion
+        </button>
+
+      </div>
     </div>
+
+    <p id="adminPushMessage" aria-live="polite"></p>
 
     <div class="admin-stats">
       <div class="stat">
@@ -250,41 +301,59 @@
       <h2>Ajouter un livre</h2>
 
       <form id="productForm" class="admin-form">
-        <input id="bookTitle"
-          placeholder="Titre du livre" required>
 
-        <input id="bookTitleHT"
-          placeholder="Tit liv an Kreyòl">
+        <input
+          id="bookTitle"
+          placeholder="Titre du livre"
+          required
+        >
 
-        <input id="bookPrice"
+        <input
+          id="bookTitleHT"
+          placeholder="Tit liv an Kreyòl"
+        >
+
+        <input
+          id="bookPrice"
           type="number"
           min="0.01"
           step="0.01"
-          placeholder="Prix" required>
+          placeholder="Prix"
+          required
+        >
 
         <select id="bookCurrency">
           <option value="USD">USD ($)</option>
           <option value="HTG">HTG (Goud)</option>
         </select>
 
-        <textarea id="bookDescription"
-          placeholder="Description du livre"></textarea>
+        <textarea
+          id="bookDescription"
+          placeholder="Description du livre"
+        ></textarea>
 
         <label>Foto kouvèti liv la</label>
-        <input id="bookCover"
+
+        <input
+          id="bookCover"
           type="file"
           accept="image/*"
-          required>
+          required
+        >
 
         <label>Fichye PDF la</label>
-        <input id="bookPDF"
+
+        <input
+          id="bookPDF"
           type="file"
           accept="application/pdf,.pdf"
-          required>
+          required
+        >
 
         <button class="main-btn" type="submit">
           Ajouter le livre
         </button>
+
       </form>
 
       <p id="adminMessage" aria-live="polite"></p>
@@ -292,17 +361,27 @@
 
     <section class="admin-card">
       <h2>Gérer les produits</h2>
-      <div id="adminProductList" class="admin-list"></div>
+
+      <div
+        id="adminProductList"
+        class="admin-list"
+      ></div>
     </section>
 
     <section class="admin-card">
       <h2>Commandes clients</h2>
-      <div id="adminOrderList" class="admin-list"></div>
+
+      <div
+        id="adminOrderList"
+        class="admin-list"
+      ></div>
     </section>
 
     <!-- GESTION DES AFFILIÉS -->
     <section class="admin-card">
+
       <h2>Gestion des affiliés</h2>
+
       <p>
         Consultez les demandes et approuvez ou refusez
         les candidats affiliés.
@@ -311,10 +390,12 @@
       <div id="adminAffiliateList" class="admin-list">
         <p>Chargement des demandes d'affiliation...</p>
       </div>
+
     </section>
 
-    <!-- NOUVELLE SECTION : RETRAITS DES AFFILIÉS -->
+    <!-- DEMANDES DE RETRAIT -->
     <section class="admin-card">
+
       <h2>Demandes de retrait des affiliés</h2>
 
       <p>
@@ -326,28 +407,39 @@
       <div id="adminWithdrawalList" class="admin-list">
         <p>Chargement des demandes de retrait...</p>
       </div>
+
     </section>
 
     <section class="admin-card">
+
       <h2>Paramètres de paiement</h2>
 
       <form id="paymentForm" class="admin-form">
-        <input id="moncashNumber"
-          placeholder="Numéro MonCash">
 
-        <input id="natcashNumber"
-          placeholder="Numéro NatCash">
+        <input
+          id="moncashNumber"
+          placeholder="Numéro MonCash"
+        >
+
+        <input
+          id="natcashNumber"
+          placeholder="Numéro NatCash"
+        >
 
         <button class="main-btn" type="submit">
           Enregistrer les numéros
         </button>
+
       </form>
+
     </section>
 
   </section>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script src="admin.js"></script>
 
 </body>
