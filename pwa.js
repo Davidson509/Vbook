@@ -68,3 +68,74 @@ window.VBOOK_PWA = {
 };
 
 window.addEventListener("load", initPWA);
+// BOUTON INSTALLATION V-BOOK
+
+let deferredInstallPrompt = null;
+
+const installSection =
+  document.getElementById("installSection");
+
+const installBtn =
+  document.getElementById("installBtn");
+
+function isVBookStandalone() {
+  return window.matchMedia(
+    "(display-mode: standalone)"
+  ).matches || window.navigator.standalone === true;
+}
+
+function hideInstallButton() {
+  if (installSection) {
+    installSection.style.display = "none";
+  }
+}
+
+function showInstallButton() {
+  if (installSection && !isVBookStandalone()) {
+    installSection.style.display = "block";
+  }
+}
+
+window.addEventListener(
+  "beforeinstallprompt",
+  event => {
+    event.preventDefault();
+
+    deferredInstallPrompt = event;
+
+    showInstallButton();
+  }
+);
+
+if (installBtn) {
+  installBtn.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+
+    await promptEvent.prompt();
+
+    const choice = await promptEvent.userChoice;
+
+    if (choice.outcome === "accepted") {
+      hideInstallButton();
+    }
+  });
+}
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  hideInstallButton();
+});
+
+window.matchMedia("(display-mode: standalone)")
+  .addEventListener("change", event => {
+    if (event.matches) {
+      hideInstallButton();
+    }
+  });
+
+if (isVBookStandalone()) {
+  hideInstallButton();
+}
