@@ -970,3 +970,161 @@ $("productForm").addEventListener("submit", async event => {
 // =====================================
 
 checkAdmin();
+
+/* =====================================
+   NOTIFICATIONS PUSH ADMIN V-BOOK
+===================================== */
+
+const VBOOK_VAPID_PUBLIC_KEY =
+  "BBz3NgESvzoS1osd5Ac_sD0OfHHJQp0Lc_rOodR__PZOzVnvZqFgcHwmtXpivyiaYu0cw7sbtuS1TZSxAYXS_9g";
+
+function convertVapidKey(base64String) {
+  const padding = "=".repeat(
+    (4 - base64String.length % 4) % 4
+  );
+
+  const base64 = (base64String + padding)
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
+
+  const rawData = window.atob(base64);
+
+  return Uint8Array.from(
+    rawData,
+    char => char.charCodeAt(0)
+  );
+}
+
+async function activateAdminPush() {
+  const button = document.getElementById("adminPushBtn");
+  const message = document.getElementById("adminPushMessage");
+
+  if (!button || !message) return;
+
+  button.disabled = true;
+  message.textContent = "Activation en cours...";
+
+  try {
+    if (
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window) ||
+      !("Notification" in window)
+    ) {
+      throw new Error(
+        "Navigateur non compatible avec Web Push."
+      );
+    }
+
+    // Verifye idantite administratè a
+    const {
+      data: { user },
+      error: userError
+    } = await db.auth.getUser();
+
+    if (userError || !user) {
+      throw new Error("Connectez-vous comme administrateur.");
+    }
+
+    const { data: admin, error: adminError } =
+      await db
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (adminError || !admin) {
+      throw new Error("Accès administrateur refusé.");
+    }
+
+    // Mande otorizasyon notifikasyon
+    const permission =
+      await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      throw new Error(
+        "Les notifications ne sont pas autorisées."
+      );
+    }
+
+    // Anrejistre Service Worker
+    const registration =
+      await navigator.serviceWorker.register(
+        "./service-worker.js"
+      );
+
+    await navigator.serviceWorker.ready;
+
+    // Kreye abonman telefòn nan
+    let subscription =
+      await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription =
+        await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey:
+            convertVapidKey(VBOOK_VAPID_PUBLIC_KEY)
+        });
+    }
+
+    const pushData = subscription.toJSON();
+
+    // Anrejistre abonman an nan Supabase
+    const { error } = await db
+      .from("admin_push_subscriptions")
+      .upsert({
+        user_id: user.id,
+        endpoint: pushData.endpoint,
+        p256dh: pushData.keys.p256dh,
+        auth: pushData.keys.auth,
+        updated_at: new Date().toISOString()
+      }, {
+        onConflict: "endpoint"
+      });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    message.textContent =
+      "✓ Notifications administrateur activées !";
+
+    message.style.color = "green";
+
+    // Notifikasyon konfimasyon
+    await registration.showNotification(
+      "V-BOOK Administration",
+      {
+        body: "Votre téléphone est connecté aux notifications V-BOOK.",
+        icon: "./vbook-icon-192.png",
+        data: {
+          url: "./admin.html"
+        }
+      }
+    );
+
+  } catch (error) {
+    console.error("Erreur Web Push:", error);
+
+    message.textContent =
+      "Erreur : " + error.message;
+
+    message.style.color = "red";
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const button =
+    document.getElementById("adminPushBtn");
+
+  if (button) {
+    button.addEventListener(
+      "click",
+      activateAdminPush
+    );
+  }
+});
+
