@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -13,7 +14,7 @@
 
   <title>V-BOOK | Digital Books</title>
 
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="style.css">
 
   <style>
@@ -65,11 +66,13 @@
     </a>
 
     <a href="download.html" class="downloads-link"
-       data-fr="Mes téléchargements" data-ht="Telechajman mwen">
+       data-fr="Mes téléchargements"
+       data-ht="Telechajman mwen">
       Mes téléchargements
     </a>
 
-    <a href="admin.html" id="adminLink" style="display:none;">
+    <a href="admin.html" id="adminLink"
+       style="display:none;">
       Administration
     </a>
   </nav>
@@ -115,7 +118,7 @@
     </div>
   </section>
 
-  <!-- INSTALLATION AK NOTIFIKASYON -->
+  <!-- INSTALLATION ET NOTIFICATIONS -->
 
   <div class="pwa-actions">
 
@@ -132,7 +135,8 @@
       🔔 Activer les notifications
     </button>
 
-    <p id="pwaMessage" aria-live="polite"></p>
+    <p id="pwaMessage"
+       aria-live="polite"></p>
 
   </div>
 
@@ -143,7 +147,8 @@
       <div>
         <p class="eyebrow">V-BOOK COLLECTION</p>
 
-        <h2 data-fr="Nos livres" data-ht="Liv nou yo">
+        <h2 data-fr="Nos livres"
+            data-ht="Liv nou yo">
           Nos livres
         </h2>
       </div>
@@ -151,7 +156,9 @@
       <span id="bookCount">0 LIVRES</span>
     </div>
 
-    <div id="productGrid" class="product-grid"></div>
+    <div id="productGrid"
+         class="product-grid">
+    </div>
   </section>
 
   <!-- INFORMATIONS -->
@@ -218,7 +225,7 @@
   </div>
 </footer>
 
-<!-- DETAY LIV -->
+<!-- DÉTAILS DU LIVRE -->
 
 <div id="bookDetailsModal" class="modal">
   <div class="modal-box book-details-box">
@@ -273,19 +280,23 @@
 
     <form id="orderForm">
 
-      <label data-fr="Votre nom" data-ht="Non ou">
+      <label data-fr="Votre nom"
+             data-ht="Non ou">
         Votre nom
       </label>
 
-      <input type="text" id="customerName" required>
+      <input type="text"
+             id="customerName"
+             required>
 
       <label>Email</label>
 
-      <input type="email" id="customerEmail" required>
+      <input type="email"
+             id="customerEmail"
+             required>
 
-      <label
-        data-fr="Mode de paiement"
-        data-ht="Mwayen peman">
+      <label data-fr="Mode de paiement"
+             data-ht="Mwayen peman">
         Mode de paiement
       </label>
 
@@ -294,7 +305,7 @@
         <option value="NatCash">NatCash</option>
       </select>
 
-      <!-- ENFÒMASYON PEMAN -->
+      <!-- INFORMATIONS DE PAIEMENT -->
 
       <div id="paymentInfo"
            style="display:none;
@@ -324,9 +335,8 @@
 
       </div>
 
-      <label
-        data-fr="Capture du paiement"
-        data-ht="Screenshot peman">
+      <label data-fr="Capture du paiement"
+             data-ht="Screenshot peman">
         Capture du paiement
       </label>
 
@@ -357,115 +367,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script src="app.js"></script>
-<script src="pwa.js"></script>
+<script src="./app.js"></script>
 
-<script>
-  const installBtn =
-    document.getElementById("installAppBtn");
-
-  const notificationBtn =
-    document.getElementById("enableNotificationsBtn");
-
-  const pwaMessage =
-    document.getElementById("pwaMessage");
-
-  let deferredInstall = null;
-
-  function isInstalled() {
-    return window.matchMedia(
-      "(display-mode: standalone)"
-    ).matches;
-  }
-
-  window.addEventListener(
-    "beforeinstallprompt",
-    (event) => {
-      event.preventDefault();
-      deferredInstall = event;
-
-      if (!isInstalled()) {
-        installBtn.hidden = false;
-      }
-    }
-  );
-
-  installBtn.addEventListener(
-    "click",
-    async () => {
-      if (!deferredInstall) return;
-
-      await deferredInstall.prompt();
-
-      const choice =
-        await deferredInstall.userChoice;
-
-      if (choice.outcome === "accepted") {
-        pwaMessage.textContent =
-          "Merci ! Installation lancée.";
-      }
-
-      deferredInstall = null;
-      installBtn.hidden = true;
-    }
-  );
-
-  window.addEventListener(
-    "appinstalled",
-    () => {
-      installBtn.hidden = true;
-      deferredInstall = null;
-
-      pwaMessage.textContent =
-        "V-BOOK est installé avec succès.";
-    }
-  );
-
-  if (!("Notification" in window)) {
-    notificationBtn.hidden = true;
-  } else if (
-    Notification.permission === "granted"
-  ) {
-    notificationBtn.disabled = true;
-    notificationBtn.textContent =
-      "✓ Notifications autorisées";
-  }
-
-  notificationBtn.addEventListener(
-    "click",
-    async () => {
-      if (!window.VBOOK_PWA) {
-        pwaMessage.textContent =
-          "Service de notification indisponible.";
-        return;
-      }
-
-      try {
-        const permission =
-          await window.VBOOK_PWA.requestPermission();
-
-        if (permission === "granted") {
-          notificationBtn.disabled = true;
-          notificationBtn.textContent =
-            "✓ Notifications autorisées";
-
-          await window.VBOOK_PWA.notify(
-            "V-BOOK",
-            "Notifications activées !",
-            "./"
-          );
-        } else {
-          pwaMessage.textContent =
-            "Les notifications ne sont pas autorisées.";
-        }
-      } catch (error) {
-        pwaMessage.textContent =
-          "Impossible d'activer les notifications.";
-        console.error(error);
-      }
-    }
-  );
-</script>
+<script src="./pwa.js"></script>
 
 </body>
 </html>
