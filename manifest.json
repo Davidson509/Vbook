@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "V-BOOK - Bibliothèque numérique",
+  "short_name": "V-BOOK",
+  "description": "Votre bibliothèque numérique pour apprendre, évoluer et réussir.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#075239"
+}
