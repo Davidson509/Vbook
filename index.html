@@ -1,93 +1,90 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-
-  <meta name="google-site-verification" content="TfbiIchaP5LDnBVkmgAjURPe1g3Gnt0k8_WW7SVLQ7E" />
-
   <meta charset="UTF-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
+  <meta name="google-site-verification" content="TfbiIchaP5LDnBVkmgAjURPe1g3Gnt0k8_WW7SVLQ7E">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#075239">
-
-  <meta name="description"
-        content="V-BOOK : votre bibliothèque numérique pour apprendre, évoluer et réussir.">
-
-  <!-- CONFIGURATION PWA -->
-
+  <meta name="description" content="V-BOOK : votre bibliothèque numérique pour apprendre, évoluer et réussir.">
   <meta name="application-name" content="V-BOOK">
-
-  <meta name="apple-mobile-web-app-capable"
-        content="yes">
-
-  <meta name="apple-mobile-web-app-status-bar-style"
-        content="default">
-
-  <meta name="apple-mobile-web-app-title"
-        content="V-BOOK">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="V-BOOK">
 
   <title>V-BOOK | Digital Books</title>
 
-  <!-- MANIFEST PWA -->
-
   <link rel="manifest" href="manifest.json">
-
   <link rel="stylesheet" href="style.css">
 
+  <style>
+    .pwa-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px;
+    }
+
+    .pwa-btn {
+      background: #075239;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pwa-btn:disabled {
+      opacity: 0.6;
+    }
+
+    #pwaMessage {
+      width: 100%;
+      text-align: center;
+      font-size: 13px;
+    }
+  </style>
 </head>
 
 <body>
 
 <header class="header">
-
   <a href="index.html" class="logo">
     V-BOOK<span>.</span>
   </a>
 
   <nav>
-
-    <a href="#home"
-       data-fr="Accueil"
-       data-ht="Akèy">
+    <a href="#home" data-fr="Accueil" data-ht="Akèy">
       Accueil
     </a>
 
-    <a href="#books"
-       data-fr="Nos livres"
-       data-ht="Liv nou yo">
+    <a href="#books" data-fr="Nos livres" data-ht="Liv nou yo">
       Nos livres
     </a>
 
-    <a href="download.html"
-       class="downloads-link"
-       data-fr="Mes téléchargements"
-       data-ht="Telechajman mwen">
+    <a href="download.html" class="downloads-link"
+       data-fr="Mes téléchargements" data-ht="Telechajman mwen">
       Mes téléchargements
     </a>
 
-    <a href="admin.html"
-       id="adminLink"
-       style="display:none;">
+    <a href="admin.html" id="adminLink" style="display:none;">
       Administration
     </a>
-
   </nav>
 
   <button id="languageBtn" class="lang-btn">
     KREYÒL
   </button>
-
 </header>
 
 <main>
 
-  <!-- BANNIÈRE V-BOOK -->
+  <!-- BANNIÈRE -->
 
   <section class="hero" id="home">
-
     <div class="hero-content">
-
       <p class="eyebrow">
         VOTRE BIBLIOTHÈQUE NUMÉRIQUE
       </p>
@@ -95,404 +92,380 @@
       <h1
         data-fr="Découvrez votre prochain livre préféré."
         data-ht="Dekouvri pwochen liv ou pi renmen an.">
-
         Découvrez votre prochain livre préféré.
-
       </h1>
 
-      <p
-        class="hero-text"
-        data-fr="Des livres numériques pour apprendre, évoluer et réussir."
-        data-ht="Liv dijital pou aprann, devlope tèt ou epi reyisi.">
-
+      <p class="hero-text"
+         data-fr="Des livres numériques pour apprendre, évoluer et réussir."
+         data-ht="Liv dijital pou aprann, devlope tèt ou epi reyisi.">
         Des livres numériques pour apprendre, évoluer et réussir.
-
       </p>
 
-      <a
-        href="#books"
-        class="main-btn"
-        data-fr="Explorer les livres"
-        data-ht="Dekouvri liv yo">
-
+      <a href="#books" class="main-btn"
+         data-fr="Explorer les livres"
+         data-ht="Dekouvri liv yo">
         Explorer les livres
-
       </a>
-
     </div>
 
     <div class="hero-image">
-
       <img
         src="https://agefoxgrvxlkzcjozuge.supabase.co/storage/v1/object/public/Book-covers/file_000000004df481f5b5a9051e3ff44a4d.png"
-        alt="Bienvenue dans la bibliothèque numérique V-BOOK"
-      >
-
+        alt="Bienvenue dans la bibliothèque numérique V-BOOK">
     </div>
-
   </section>
 
+  <!-- INSTALLATION AK NOTIFIKASYON -->
 
-  <!-- CATALOGUE DES LIVRES -->
+  <div class="pwa-actions">
+
+    <button id="installAppBtn"
+            class="pwa-btn"
+            type="button"
+            hidden>
+      📲 Installer l'application
+    </button>
+
+    <button id="enableNotificationsBtn"
+            class="pwa-btn"
+            type="button">
+      🔔 Activer les notifications
+    </button>
+
+    <p id="pwaMessage" aria-live="polite"></p>
+
+  </div>
+
+  <!-- CATALOGUE -->
 
   <section class="books-section" id="books">
-
     <div class="section-heading">
-
       <div>
+        <p class="eyebrow">V-BOOK COLLECTION</p>
 
-        <p class="eyebrow">
-          V-BOOK COLLECTION
-        </p>
-
-        <h2
-          data-fr="Nos livres"
-          data-ht="Liv nou yo">
-
+        <h2 data-fr="Nos livres" data-ht="Liv nou yo">
           Nos livres
-
         </h2>
-
       </div>
 
-      <span id="bookCount">
-        0 LIVRES
-      </span>
-
+      <span id="bookCount">0 LIVRES</span>
     </div>
 
-    <div
-      id="productGrid"
-      class="product-grid">
-    </div>
-
+    <div id="productGrid" class="product-grid"></div>
   </section>
 
-
-  <!-- INFORMATIONS DE CONFIANCE -->
+  <!-- INFORMATIONS -->
 
   <section class="trust">
-
     <h2
       data-fr="Votre savoir, à portée de main."
       data-ht="Konesans ou, nan men ou.">
-
       Votre savoir, à portée de main.
-
     </h2>
 
     <p
       data-fr="Paiement par MonCash et NatCash. Téléchargement après validation."
       data-ht="Peye ak MonCash oswa NatCash. Telechajman apre validasyon.">
-
       Paiement par MonCash et NatCash.
       Téléchargement après validation.
-
     </p>
-
   </section>
 
 </main>
 
-
-<!-- PIED DE PAGE -->
+<!-- FOOTER -->
 
 <footer>
-
   <div class="footer-content">
 
     <div class="footer-brand">
-
       <a href="index.html" class="logo">
         V-BOOK<span>.</span>
       </a>
 
       <p class="footer-description">
-
         V-BOOK est votre bibliothèque numérique.
         Découvrez des livres pour apprendre,
         développer vos compétences et évoluer.
-
       </p>
-
     </div>
 
     <div class="footer-column">
-
       <h3>Navigation</h3>
-
       <a href="index.html">Accueil</a>
-
-      <a href="index.html#books">
-        Nos livres
-      </a>
-
-      <a href="download.html">
-        Mes téléchargements
-      </a>
-
+      <a href="index.html#books">Nos livres</a>
+      <a href="download.html">Mes téléchargements</a>
     </div>
 
     <div class="footer-column">
-
       <h3>Informations</h3>
-
-      <a href="privacy.html">
-        Politique de confidentialité
-      </a>
-
-      <a href="terms.html">
-        Conditions d'utilisation
-      </a>
-
-      <a href="payment-guide.html">
-        Paiement et téléchargement
-      </a>
-
+      <a href="privacy.html">Politique de confidentialité</a>
+      <a href="terms.html">Conditions d'utilisation</a>
+      <a href="payment-guide.html">Paiement et téléchargement</a>
     </div>
 
     <div class="footer-column">
-
       <h3>Programme d'affiliation</h3>
-
-      <a href="affiliate.html">
-        Devenir affilié
-      </a>
-
-      <a href="affiliate-login.html">
-        Connexion affilié
-      </a>
-
+      <a href="affiliate.html">Devenir affilié</a>
+      <a href="affiliate-login.html">Connexion affilié</a>
     </div>
 
   </div>
 
   <div class="footer-bottom">
-
-    <p>
-      © 2026 V-BOOK. Tous droits réservés.
-    </p>
-
-    <p>
-      Bibliothèque numérique | Haïti
-    </p>
-
+    <p>© 2026 V-BOOK. Tous droits réservés.</p>
+    <p>Bibliothèque numérique | Haïti</p>
   </div>
-
 </footer>
 
-
-<!-- FENÈT DETAY LIV -->
+<!-- DETAY LIV -->
 
 <div id="bookDetailsModal" class="modal">
-
   <div class="modal-box book-details-box">
 
-    <button
-      id="closeBookDetails"
-      class="close-btn"
-      type="button">
-
+    <button id="closeBookDetails"
+            class="close-btn"
+            type="button">
       ×
-
     </button>
 
-    <img
-      id="detailsCover"
-      class="details-cover"
-      src=""
-      alt="Kouvèti liv">
+    <img id="detailsCover"
+         class="details-cover"
+         src=""
+         alt="Kouvèti liv">
 
-    <p class="eyebrow">
-      V-BOOK COLLECTION
-    </p>
+    <p class="eyebrow">V-BOOK COLLECTION</p>
 
     <h2 id="detailsTitle"></h2>
 
-    <p
-      id="detailsDescription"
-      class="details-description">
-    </p>
+    <p id="detailsDescription"
+       class="details-description"></p>
 
-    <p
-      id="detailsPrice"
-      class="price">
-    </p>
+    <p id="detailsPrice" class="price"></p>
 
-    <button
-      id="detailsBuyBtn"
-      class="main-btn submit-btn"
-      type="button"
-      data-fr="Acheter ce livre"
-      data-ht="Achte liv sa a">
-
+    <button id="detailsBuyBtn"
+            class="main-btn submit-btn"
+            type="button"
+            data-fr="Acheter ce livre"
+            data-ht="Achte liv sa a">
       Acheter ce livre
-
     </button>
 
   </div>
-
 </div>
 
-
-<!-- FENÈT ACHAT -->
+<!-- ACHAT -->
 
 <div id="purchaseModal" class="modal">
-
   <div class="modal-box">
 
-    <button
-      id="closeModal"
-      class="close-btn"
-      type="button">
-
+    <button id="closeModal"
+            class="close-btn"
+            type="button">
       ×
-
     </button>
 
-    <p class="eyebrow">
-      V-BOOK CHECKOUT
-    </p>
+    <p class="eyebrow">V-BOOK CHECKOUT</p>
 
-    <h2 id="selectedTitle">
-      Acheter le livre
-    </h2>
+    <h2 id="selectedTitle">Acheter le livre</h2>
 
-    <p
-      id="selectedPrice"
-      class="price">
-    </p>
+    <p id="selectedPrice" class="price"></p>
 
     <form id="orderForm">
 
-      <label
-        data-fr="Votre nom"
-        data-ht="Non ou">
-
+      <label data-fr="Votre nom" data-ht="Non ou">
         Votre nom
-
       </label>
 
-      <input
-        type="text"
-        id="customerName"
-        required>
+      <input type="text" id="customerName" required>
 
       <label>Email</label>
 
-      <input
-        type="email"
-        id="customerEmail"
-        required>
+      <input type="email" id="customerEmail" required>
 
       <label
         data-fr="Mode de paiement"
         data-ht="Mwayen peman">
-
         Mode de paiement
-
       </label>
 
-      <select
-        id="paymentMethod"
-        required>
-
-        <option value="MonCash">
-          MonCash
-        </option>
-
-        <option value="NatCash">
-          NatCash
-        </option>
-
+      <select id="paymentMethod" required>
+        <option value="MonCash">MonCash</option>
+        <option value="NatCash">NatCash</option>
       </select>
-
 
       <!-- ENFÒMASYON PEMAN -->
 
-      <div
-        id="paymentInfo"
-        style="display:none;
-               margin:15px 0;
-               padding:15px;
-               background:#f5f5f5;
-               border-radius:10px;">
+      <div id="paymentInfo"
+           style="display:none;
+                  margin:15px 0;
+                  padding:15px;
+                  background:#f5f5f5;
+                  border-radius:10px;">
 
-        <p
-          id="paymentAccountLabel"
-          style="font-weight:bold;
-                 margin-bottom:8px;">
-
+        <p id="paymentAccountLabel"
+           style="font-weight:bold;
+                  margin-bottom:8px;">
           Numéro de paiement
-
         </p>
 
-        <p
-          id="paymentAccountNumber"
-          style="font-size:20px;
-                 font-weight:bold;
-                 letter-spacing:1px;">
+        <p id="paymentAccountNumber"
+           style="font-size:20px;
+                  font-weight:bold;
+                  letter-spacing:1px;">
         </p>
 
-        <p
-          id="paymentInstruction"
-          style="font-size:13px;
-                 margin-top:8px;">
-
+        <p id="paymentInstruction"
+           style="font-size:13px;
+                  margin-top:8px;">
           Effectuez le paiement sur ce numéro
           avant d'envoyer votre commande.
-
         </p>
 
       </div>
 
-
       <label
         data-fr="Capture du paiement"
         data-ht="Screenshot peman">
-
         Capture du paiement
-
       </label>
 
-      <input
-        type="file"
-        id="receipt"
-        accept="image/jpeg,image/png,image/webp"
-        required>
+      <input type="file"
+             id="receipt"
+             accept="image/jpeg,image/png,image/webp"
+             required>
 
-      <button
-        class="main-btn submit-btn"
-        type="submit"
-        data-fr="Envoyer ma commande"
-        data-ht="Voye kòmann mwen">
-
+      <button class="main-btn submit-btn"
+              type="submit"
+              data-fr="Envoyer ma commande"
+              data-ht="Voye kòmann mwen">
         Envoyer ma commande
-
       </button>
 
     </form>
 
-    <p
-      class="small-note"
-      data-fr="Votre commande sera vérifiée par l'administrateur."
-      data-ht="Administratè a ap verifye kòmann ou.">
-
+    <p class="small-note"
+       data-fr="Votre commande sera vérifiée par l'administrateur."
+       data-ht="Administratè a ap verifye kòmann ou.">
       Votre commande sera vérifiée par l'administrateur.
-
     </p>
 
   </div>
-
 </div>
-
 
 <!-- SCRIPTS -->
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script src="app.js"></script>
 <script src="pwa.js"></script>
+
+<script>
+  const installBtn =
+    document.getElementById("installAppBtn");
+
+  const notificationBtn =
+    document.getElementById("enableNotificationsBtn");
+
+  const pwaMessage =
+    document.getElementById("pwaMessage");
+
+  let deferredInstall = null;
+
+  function isInstalled() {
+    return window.matchMedia(
+      "(display-mode: standalone)"
+    ).matches;
+  }
+
+  window.addEventListener(
+    "beforeinstallprompt",
+    (event) => {
+      event.preventDefault();
+      deferredInstall = event;
+
+      if (!isInstalled()) {
+        installBtn.hidden = false;
+      }
+    }
+  );
+
+  installBtn.addEventListener(
+    "click",
+    async () => {
+      if (!deferredInstall) return;
+
+      await deferredInstall.prompt();
+
+      const choice =
+        await deferredInstall.userChoice;
+
+      if (choice.outcome === "accepted") {
+        pwaMessage.textContent =
+          "Merci ! Installation lancée.";
+      }
+
+      deferredInstall = null;
+      installBtn.hidden = true;
+    }
+  );
+
+  window.addEventListener(
+    "appinstalled",
+    () => {
+      installBtn.hidden = true;
+      deferredInstall = null;
+
+      pwaMessage.textContent =
+        "V-BOOK est installé avec succès.";
+    }
+  );
+
+  if (!("Notification" in window)) {
+    notificationBtn.hidden = true;
+  } else if (
+    Notification.permission === "granted"
+  ) {
+    notificationBtn.disabled = true;
+    notificationBtn.textContent =
+      "✓ Notifications autorisées";
+  }
+
+  notificationBtn.addEventListener(
+    "click",
+    async () => {
+      if (!window.VBOOK_PWA) {
+        pwaMessage.textContent =
+          "Service de notification indisponible.";
+        return;
+      }
+
+      try {
+        const permission =
+          await window.VBOOK_PWA.requestPermission();
+
+        if (permission === "granted") {
+          notificationBtn.disabled = true;
+          notificationBtn.textContent =
+            "✓ Notifications autorisées";
+
+          await window.VBOOK_PWA.notify(
+            "V-BOOK",
+            "Notifications activées !",
+            "./"
+          );
+        } else {
+          pwaMessage.textContent =
+            "Les notifications ne sont pas autorisées.";
+        }
+      } catch (error) {
+        pwaMessage.textContent =
+          "Impossible d'activer les notifications.";
+        console.error(error);
+      }
+    }
+  );
+</script>
+
 </body>
 </html>
