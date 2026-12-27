@@ -67,7 +67,9 @@
       font:inherit;
     }
 
-    .admin-form textarea { min-height:90px; }
+    .admin-form textarea {
+      min-height:90px;
+    }
 
     .admin-list {
       display:grid;
@@ -99,7 +101,7 @@
       font-size:13px;
     }
 
-    /* BOUTON NOTIFICATIONS */
+    /* BOUTONS NOTIFICATIONS */
     .admin-controls {
       display:flex;
       flex-wrap:wrap;
@@ -111,12 +113,17 @@
       background:#18794e;
     }
 
+    .test-push-btn {
+      background:#075239;
+    }
+
     #adminPushMessage {
       font-size:13px;
       margin:10px 0 0;
       overflow-wrap:anywhere;
     }
 
+    /* AFFILIÉS */
     .affiliate-item {
       border:1px solid #eee;
       border-radius:8px;
@@ -128,7 +135,9 @@
       flex-wrap:wrap;
     }
 
-    .affiliate-info { min-width:0; }
+    .affiliate-info {
+      min-width:0;
+    }
 
     .affiliate-info p {
       margin:5px 0;
@@ -141,8 +150,13 @@
       flex-wrap:wrap;
     }
 
-    .approve-btn { background:#18794e; }
-    .reject-btn { background:#a52d2d; }
+    .approve-btn {
+      background:#18794e;
+    }
+
+    .reject-btn {
+      background:#a52d2d;
+    }
 
     .affiliate-status {
       display:inline-block;
@@ -181,8 +195,13 @@
       flex-wrap:wrap;
     }
 
-    .paid-btn { background:#18794e; }
-    .withdrawal-reject-btn { background:#a52d2d; }
+    .paid-btn {
+      background:#18794e;
+    }
+
+    .withdrawal-reject-btn {
+      background:#a52d2d;
+    }
 
     .withdrawal-status {
       display:inline-block;
@@ -227,6 +246,7 @@
     <h2>Connexion administrateur</h2>
 
     <form id="loginForm" class="admin-form">
+
       <input
         id="adminEmail"
         type="email"
@@ -244,21 +264,23 @@
       <button class="main-btn" type="submit">
         Se connecter
       </button>
+
     </form>
   </section>
 
   <section id="dashboard" class="hidden">
 
     <div class="admin-top">
+
       <div>
         <p class="eyebrow">V-BOOK MANAGEMENT</p>
         <h1>Dashboard</h1>
         <p id="adminIdentity"></p>
       </div>
 
-      <!-- BOUTONS ADMINISTRATEUR -->
       <div class="admin-controls">
 
+        <!-- ACTIVATION DES NOTIFICATIONS -->
         <button
           id="adminPushBtn"
           type="button"
@@ -267,6 +289,16 @@
           🔔 Activer les notifications
         </button>
 
+        <!-- TEST DES NOTIFICATIONS -->
+        <button
+          id="testAdminPushBtn"
+          type="button"
+          class="main-btn test-push-btn"
+        >
+          📲 Tester les notifications
+        </button>
+
+        <!-- DÉCONNEXION -->
         <button
           id="logoutBtn"
           type="button"
@@ -281,6 +313,7 @@
     <p id="adminPushMessage" aria-live="polite"></p>
 
     <div class="admin-stats">
+
       <div class="stat">
         Produits
         <strong id="totalProducts">0</strong>
@@ -295,9 +328,12 @@
         En attente
         <strong id="pendingOrders">0</strong>
       </div>
+
     </div>
 
+    <!-- AJOUTER UN LIVRE -->
     <section class="admin-card">
+
       <h2>Ajouter un livre</h2>
 
       <form id="productForm" class="admin-form">
@@ -357,27 +393,34 @@
       </form>
 
       <p id="adminMessage" aria-live="polite"></p>
+
     </section>
 
+    <!-- GESTION DES PRODUITS -->
     <section class="admin-card">
+
       <h2>Gérer les produits</h2>
 
       <div
         id="adminProductList"
         class="admin-list"
       ></div>
+
     </section>
 
+    <!-- COMMANDES -->
     <section class="admin-card">
+
       <h2>Commandes clients</h2>
 
       <div
         id="adminOrderList"
         class="admin-list"
       ></div>
+
     </section>
 
-    <!-- GESTION DES AFFILIÉS -->
+    <!-- AFFILIÉS -->
     <section class="admin-card">
 
       <h2>Gestion des affiliés</h2>
@@ -393,7 +436,7 @@
 
     </section>
 
-    <!-- DEMANDES DE RETRAIT -->
+    <!-- RETRAITS -->
     <section class="admin-card">
 
       <h2>Demandes de retrait des affiliés</h2>
@@ -410,6 +453,7 @@
 
     </section>
 
+    <!-- PARAMÈTRES DE PAIEMENT -->
     <section class="admin-card">
 
       <h2>Paramètres de paiement</h2>
@@ -438,8 +482,10 @@
 
 </main>
 
+<!-- SUPABASE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<!-- ADMIN JAVASCRIPT -->
 <script src="admin.js"></script>
 
 </body>
