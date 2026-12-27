@@ -1156,3 +1156,6 @@ async function testAdminPush() {
     message.textContent = "Erreur : " + error.message;
   }
 }
+document
+  .getElementById("testAdminPushBtn")
+  ?.addEventListener("click", testAdminPush);
