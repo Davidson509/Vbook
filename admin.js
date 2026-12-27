@@ -1127,4 +1127,32 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 });
+async function testAdminPush() {
+  const message = document.getElementById("adminPushMessage");
 
+  try {
+    const { data, error } = await db.functions.invoke("send-push", {
+      body: {
+        title: "V-BOOK Administration",
+        message: "🎉 Vrè notifikasyon V-BOOK yo ap mache!"
+      }
+    });
+
+    if (error) throw error;
+
+    if (!data.success || data.sent === 0) {
+      throw new Error(
+        data.error || "Aucun téléphone enregistré."
+      );
+    }
+
+    message.style.color = "green";
+    message.textContent =
+      "✓ Notification envoyée sur votre téléphone !";
+
+  } catch (error) {
+    console.error(error);
+    message.style.color = "red";
+    message.textContent = "Erreur : " + error.message;
+  }
+}
